@@ -1,7 +1,7 @@
 {
- "codigo": 6,
- "nome": "1.5",
- "novidades": "Cada pessoa tem 3 cursos, e dá para liberar mais 5 por R$ 5. Agora também dá para apoiar o app com uma doação por Pix.",
- "arquivo": "Gabaritai-1.5.apk",
- "sha256": "999bca70ca0968edc7a20db1a5a459f0272c32fbf897b4bcc116b1704c06de9f"
+ "codigo": 7,
+ "nome": "1.6",
+ "novidades": "Corrige o cadastro do Pix: agora aceita a chave aleatória e também o código do QR Code.",
+ "arquivo": "Gabaritai-1.6.apk",
+ "sha256": "79cbc135ad76def4ebd663167cf7adc4d03e22a8892b6c4a84700a7690a0180f"
 }

@@ -2,7 +2,7 @@
 
 Cursinhos do zero para a prova que você escolher: cada pessoa cria os seus com IA.
 
-[Baixar o app para Android](https://raw.githubusercontent.com/demetriusjunior2010-netizen/gabaritai/main/Gabaritai-1.5.apk)
+[Baixar o app para Android](https://raw.githubusercontent.com/demetriusjunior2010-netizen/gabaritai/main/Gabaritai-1.6.apk)
 
 ## Firebase
 

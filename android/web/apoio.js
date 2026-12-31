@@ -34,14 +34,23 @@ window.APOIO = (() => {
       + campo('58', 'BR') + campo('59', simples(pix.nome, 25) || 'GABARITAI') + campo('60', simples(pix.cidade, 15) || 'BRASIL') + campo('62', campo('05', '***')) + '6304';
     return s + crc(s);
   }
-  /* Aceita os cinco tipos de chave e devolve no formato que o banco espera. */
+  /* Aceita os cinco tipos de chave e devolve no formato que o banco espera. A aleatória costuma vir colada com texto,
+     caracteres invisíveis, outro tipo de traço ou sem traços. Dígito a mais ou a menos é recusado, para o dinheiro não ir para outra chave. */
+  const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+  const cpfOk = n => !/^(\d)\1*$/.test(n) && [9, 10].every(k => { let t = 0; for (let i = 0; i < k; i++) t += n[i] * (k + 1 - i); return t * 10 % 11 % 10 === +n[k]; });
   function chaveOk(s) {
-    s = String(s || '').trim(); const n = s.replace(/\D/g, '');
-    if (/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(s)) return s.toLowerCase();
+    s = String(s || '').replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff\u00ad]/g, '').replace(/[\u2010-\u2015\u2212]/g, '-').trim();
+    const junto = s.replace(/\s/g, ''), n = s.replace(/\D/g, ''), cola = junto.match(/br\.gov\.bcb\.pix(.*)/i);
+    // Texto do QR Code (Pix copia e cola): a chave vem dentro dele, no campo 01, com o tamanho antes.
+    if (cola) { const c = cola[1].match(/^01(\d\d)(.+)/); return c && c[2].length >= +c[1] ? chaveOk(c[2].slice(0, +c[1])) : ''; }
     if (s.includes('@')) return emailOk(email_(s)) && s.length <= 77 ? email_(s) : '';
+    const sozinha = new RegExp('(?:^|[^0-9a-z-])(' + UUID + ')(?![0-9a-z-])', 'i'), u = s.match(sozinha) || junto.match(sozinha);
+    if (u) return u[1].toLowerCase();
+    if (/^[0-9a-f]{32}$/i.test(junto)) return junto.toLowerCase().replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
     if (/^\+55\d{10,11}$/.test(s.replace(/[\s()-]/g, ''))) return '+' + n;
-    return /^[\d.\-/]+$/.test(s) && (n.length === 11 || n.length === 14) ? n : '';
+    return /^[\d.\-/\s]+$/.test(s) && (n.length === 11 && cpfOk(n) || n.length === 14) ? n : '';
   }
+  const erroChave = s => /br\.gov\.bcb\.pix/i.test(s) ? 'Esse QR Code não traz a chave ou veio cortado. No app do banco, abra Minhas chaves, copie a chave aleatória e cole aqui.' : /^[\d\s()+.\-/]+$/.test(s) && s.replace(/\D/g, '').length <= 14 ? 'Esse número não parece um CPF ou CNPJ. Se for telefone, comece com +55. O melhor é usar uma chave aleatória.' : 'Não reconheci essa chave. A aleatória tem 36 caracteres, com letras, números e traços. No app do banco, toque em copiar a chave e cole aqui inteira.';
   const vPix = (id, valor) => `<p style="margin-top:12px">Copie o código e cole no app do seu banco, em Pix copia e cola.${valor ? '' : ' Você escolhe o valor lá.'}</p><textarea id="${id}" class="s" rows="3" readonly aria-label="Código Pix">${esc(codigo(valor))}</textarea><div class="r"><button class="b" data-a="pixcopia" data-k="${id}">Copiar código Pix</button></div><p id="${id}m" class="s" role="status" style="margin-top:8px"></p><p class="m s">Quem recebe: ${esc(pix.nome)}. Confira o nome no banco antes de pagar.</p>`;
   async function copia_(b) {
     const t = $(b.dataset.k); let ok = false;
@@ -69,7 +78,7 @@ window.APOIO = (() => {
 ${pedidos.length ? `<h3 style="margin-top:16px">Dizem que pagaram</h3><p class="m s" style="margin-top:4px">Confira no banco se o Pix caiu antes de liberar.</p>${pedidos.map(p => item(p.email, `${p.nome}, em ${new Date(p.t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}`, `<button class="b" data-a="pedsim" data-k="${esc(p.id)}" ${d}>Pix caiu, liberar ${PACOTE}</button><button class="b o" data-a="pednao" data-k="${esc(p.id)}" ${d}>Recusar</button>`)).join('')}` : ''}
 <label for="libmail" style="display:block;margin-top:16px"><b>E-mail da pessoa no Gabaritaí</b></label><input id="libmail" type="email" autocapitalize="none" autocomplete="off" value="${esc(alvo)}"><div class="r" style="margin-top:12px"><button class="b" data-a="libtudo" ${d}>Dar tudo de presente</button><button class="b o" data-a="libmais" ${d}>Dar mais ${PACOTE} cursos</button></div><p class="m s" style="margin-top:8px">Só libere para quem já criou a conta. O app não confirma o e-mail no cadastro, então outra pessoa poderia usar esse e-mail e ficar com o presente.</p>${aviso_ ? `<p role="status" style="margin-top:12px">${esc(aviso_)}</p>` : ''}
 ${liberados.length ? `<h3 style="margin-top:16px">Já liberados</h3>${liberados.map(x => item(x.email, oQue(x), `<button class="b o" data-a="libtira" data-k="${esc(x.email)}" ${d}>Tirar</button>`)).join('')}` : ''}</section>
-<section class="g"><h2>Pix que recebe</h2>${editaPix || !pix?.chave ? `<p style="margin-top:8px">Use uma <b>chave aleatória</b>. Todo mundo que usa o app vê esta chave, então CPF ou telefone ficariam expostos.</p><label for="pxc"><b>Chave</b></label><input id="pxc" autocapitalize="none" autocomplete="off" maxlength="100" value="${esc(f.chave)}"><label for="pxn" style="display:block;margin-top:12px"><b>Nome de quem recebe</b> <span class="m">como está no banco</span></label><input id="pxn" maxlength="60" value="${esc(f.nome)}"><label for="pxl" style="display:block;margin-top:12px"><b>Cidade</b></label><input id="pxl" maxlength="40" value="${esc(f.cidade)}"><p id="pxm" class="warn" role="alert" hidden></p><div class="r" style="margin-top:12px"><button class="b" data-a="pixsalva" ${d}>Salvar Pix</button>${pix?.chave ? '<button class="b o" data-a="pixcancela">Cancelar</button>' : ''}</div>` : `<p style="margin-top:8px;overflow-wrap:anywhere">${esc(pix.chave)}<br><span class="m">${esc(pix.nome)}, ${esc(pix.cidade)}</span></p><button class="b o" data-a="pixedita">Trocar</button>`}</section>`;
+<section class="g"><h2>Pix que recebe</h2>${editaPix || !pix?.chave ? `<p style="margin-top:8px">Use uma <b>chave aleatória</b>. Cole a chave ou o código do QR Code (Pix copia e cola). Todo mundo que usa o app vê esta chave, então CPF ou telefone ficariam expostos.</p><label for="pxc"><b>Chave</b></label><input id="pxc" autocapitalize="none" autocomplete="off" maxlength="500" value="${esc(f.chave)}"><label for="pxn" style="display:block;margin-top:12px"><b>Nome de quem recebe</b> <span class="m">como está no banco</span></label><input id="pxn" maxlength="60" value="${esc(f.nome)}"><label for="pxl" style="display:block;margin-top:12px"><b>Cidade</b></label><input id="pxl" maxlength="40" value="${esc(f.cidade)}"><p id="pxm" class="warn" role="alert" hidden></p><div class="r" style="margin-top:12px"><button class="b" data-a="pixsalva" ${d}>Salvar Pix</button>${pix?.chave ? '<button class="b o" data-a="pixcancela">Cancelar</button>' : ''}</div>` : `<p style="margin-top:8px;overflow-wrap:anywhere">${esc(pix.chave)}<br><span class="m">${esc(pix.nome)}, ${esc(pix.cidade)}</span></p><button class="b o" data-a="pixedita">Trocar</button>`}</section>`;
   }
   const vConta = () => `<section class="g"><h2>Seus cursos</h2><p style="margin-top:8px">${conta_()}.${!local && lib?.tudo ? ' Você ganhou acesso a tudo.' : ''}</p>${limite() === Infinity ? '' : `<button class="b o" data-a="vermais">Liberar mais cursos</button>`}</section>${vDoar()}${vAdmin()}`;
 
@@ -91,7 +100,7 @@ ${liberados.length ? `<h3 style="margin-top:16px">Já liberados</h3>${liberados.
     pixedita: () => { editaPix = true; form = { ...pix }; pinta(); }, pixcancela: () => { editaPix = false; form = null; pinta(); },
     pixsalva: () => {
       const v = { chave: chaveOk($('pxc').value), nome: $('pxn').value.trim(), cidade: $('pxl').value.trim() }, m = $('pxm');
-      const e = !v.chave ? 'Essa chave Pix não parece certa. Telefone precisa começar com +55.' : !simples(v.nome, 25) ? 'Escreva o nome de quem recebe.' : !simples(v.cidade, 15) ? 'Escreva a cidade.' : '';
+      const e = !v.chave ? erroChave($('pxc').value) : !simples(v.nome, 25) ? 'Escreva o nome de quem recebe.' : !simples(v.cidade, 15) ? 'Escreva a cidade.' : '';
       if (e) { m.textContent = e; m.hidden = false; return; }
       return faz(async () => { await Nuvem.poePix(v); pix = v; lsPoe('pix', v); editaPix = false; form = null; }, 'Pix salvo. O botão de doação já aparece para todos.');
     },
