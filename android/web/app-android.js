@@ -3,7 +3,7 @@
 window.APP = (() => {
   let erro = '', recado = '', ocupado = false, email = '', visita = null, conta = null, passo = '', modo = 'entrar', lido = null, bk = '';
   const LISTA = /^(cursos|resumos|[a-z0-9]{1,40}_(conversas|aulas|feitas|topicos|simulados|provas|disc|config))$/, ID = /^[\w-]{1,120}$/;
-  const ERR = { not_granted: 'A IA só funciona depois que você aceita o aviso. Toque de novo quando quiser aceitar.', rate_limited: 'O limite gratuito da IA acabou por agora. Ele vale para todos que usam o app. Tente mais tarde; o conteúdo pronto continua funcionando.', sampling_disabled: 'A IA ainda não está ligada neste app.', appcheck: 'O Google não confirmou este aplicativo, então a IA não respondeu.', rede: 'Sem internet agora. Conecte e tente de novo.', refused: 'A IA não respondeu a esse pedido. Tente escrever de outro jeito.', invalid_json: 'As questões vieram com erro. Toque para tentar de novo.' };
+  const ERR = { not_granted: 'A IA só funciona depois que você aceita o aviso. Toque de novo quando quiser aceitar.', rate_limited: 'O limite gratuito da IA acabou por agora. Ele vale para todos que usam o app. Tente mais tarde; o que você já criou continua funcionando.', sampling_disabled: 'A IA ainda não está ligada neste app.', appcheck: 'O Google não confirmou este aplicativo, então a IA não respondeu.', rede: 'Sem internet agora. Conecte e tente de novo.', refused: 'A IA não respondeu a esse pedido. Tente escrever de outro jeito.', invalid_json: 'As questões vieram com erro. Toque para tentar de novo.' };
   const daConta = e => ({ 'auth/invalid-credential': 'E-mail ou senha errados. Se você ainda não tem conta no Gabaritaí, toque em Criar conta.', 'auth/wrong-password': 'E-mail ou senha errados.', 'auth/user-not-found': 'E-mail ou senha errados. Se você ainda não tem conta no Gabaritaí, toque em Criar conta.', 'auth/invalid-email': 'Esse e-mail não é válido.', 'auth/email-already-in-use': 'Já existe uma conta com esse e-mail. Toque em Entrar.', 'auth/weak-password': 'Use uma senha com pelo menos 6 caracteres.', 'auth/password-does-not-meet-requirements': 'Use uma senha mais forte.', 'auth/operation-not-allowed': 'O login por e-mail ainda não foi ligado no Firebase.', 'auth/user-disabled': 'Essa conta foi desativada.', 'auth/missing-password': 'Digite a senha.', 'auth/network-request-failed': 'Sem internet agora. Tente de novo.', 'auth/too-many-requests': 'Muitas tentativas. Espere um pouco e tente de novo.' })[e?.code] || 'Não deu certo agora. Tente de novo.';
 
   /* ---------- login ---------- */
@@ -61,14 +61,14 @@ window.APP = (() => {
     if (lsLe('ia')) return Promise.resolve();
     return pedindo ||= new Promise((ok, no) => {
       const d = document.createElement('dialog'); d.id = 'aviso'; d.setAttribute('aria-labelledby', 'avt');
-      d.innerHTML = `<h2 id="avt">Antes de usar a IA</h2><p style="margin-top:12px">As questões, aulas e respostas vêm do Gemini, do Google. O que você escrever vai para lá, e o Google pode usar para melhorar os produtos dele. Não escreva dados pessoais.</p><p>O Google pede <b>18 anos ou mais</b> para usar esta IA. O conteúdo pronto do Enem e da OBMEP funciona sem ela.</p><p>A IA pode errar. Confira o que for importante.</p><div class="r"><button class="b" value="sim">Tenho 18 anos ou mais e aceito</button><button class="b o" value="nao">Agora não</button></div>`;
+      d.innerHTML = `<h2 id="avt">Antes de usar a IA</h2><p style="margin-top:12px">As questões, aulas e respostas vêm do Gemini, do Google. O que você escrever vai para lá, e o Google pode usar para melhorar os produtos dele. Não escreva dados pessoais.</p><p>O Google pede <b>18 anos ou mais</b> para usar esta IA. Sem ela, não dá para criar cursos, listas e aulas.</p><p>A IA pode errar. Confira o que for importante.</p><div class="r"><button class="b" value="sim">Tenho 18 anos ou mais e aceito</button><button class="b o" value="nao">Agora não</button></div>`;
       const fim = sim => { pedindo = null; d.remove(); if (sim) { lsPoe('ia', Date.now()); ok(); } else no({ code: 'not_granted' }); };
       d.addEventListener('click', e => { const v = e.target.value; if (v) fim(v === 'sim'); }); d.addEventListener('cancel', e => { e.preventDefault(); fim(false); });
       document.body.append(d); d.showModal();
     });
   }
   /* ---------- backup ---------- */
-  const todas = () => ['cursos', 'resumos', ...[...Object.keys(FIXOS), ...Object.keys(MEUS)].flatMap(c => COLS.map(x => c + '_' + x))];
+  const todas = () => ['cursos', 'resumos', ...[...new Set([...ANTIGOS, ...Object.keys(FIXOS), ...Object.keys(MEUS)])].flatMap(c => COLS.map(x => c + '_' + x))];
   async function backup() {
     bk = 'Juntando seus dados…'; pinta();
     try {

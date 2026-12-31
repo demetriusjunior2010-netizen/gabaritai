@@ -1,44 +1,10 @@
-/* Cursos: os prontos, os criados pela IA, a tela "Meus cursos" e a criação de um curso novo. */
+/* Cursos: os criados pela IA, a tela "Meus cursos" e a criação de um curso novo. */
 const CORES=["#5cb8ff","#7be08a","#ffdf5a","#ff8fbd","#ffa45c","#b9a5ff"],NCOR=["Azul","Verde","Amarelo","Rosa","Laranja","Lilás"];
-const MESES=["jan","fev","mar","abr","mai","jun","jul","ago","set"],MESESN=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro"];
 const DIF=(p)=>["nível básico: um ou dois passos, enunciado curto, linguagem simples, para quem está começando do zero","nível intermediário: dois ou três passos, com uma situação concreta",`nível real da prova (${p}): mesma profundidade e mesmo estilo, com alternativas erradas que vêm de erros plausíveis`];
-const mes27=()=>{const d=hoje();return d<new Date(2027,0,1)?1:d.getFullYear()>2027?9:Math.min(9,d.getMonth()+1)};
-const antes27=()=>hoje()<new Date(2027,0,4);
 const busca=q=>"https://www.google.com/search?q="+encodeURIComponent(q);
-/* ---------- cursos prontos ---------- */
-const FIXOS={
-enem:{id:"enem",fixo:1,nome:"Enem do zero",prova:"Enem 2027",sub:"11 matérias, do básico ao nível da prova",cor:"#5cb8ff",aba:"Matérias",NIV:["Base","Intermediário","Enem"],
-  desc:["nível básico: um passo por questão, enunciado curto, linguagem simples, para quem está começando do zero","nível intermediário: dois ou três passos, com situações do cotidiano","nível Enem: texto-base com situação-problema, interpretação e aplicação do conceito, alternativas erradas plausíveis"],
-  alt:5,cols:MESES,colsN:MESESN,etapaAtual:mes27,dif:m=>m<4?0:m<7?1:2,minQ:3,semSim:["red"],imgs:["bio","geo","his","qui","fis","por"],
-  aluno:()=>"que começa do zero e se prepara para o Enem 2027.",extra:t=>t.m.id=="ing"?" Texto de apoio em inglês, enunciado e alternativas em português.":"",extraSim:" Em Inglês, o texto de apoio é em inglês e o enunciado em português.",
-  grade(d,mes){const w=d.getDay(),fs=mes%2?"fil":"soc";return{mats:{0:["mat","por"],1:["mat","por"],2:["bio","his"],3:["mat","red"],4:["fis","geo"],5:["qui",fs],6:["red","ing"]}[w],tit:w?"Hoje no estudo":"Domingo é descanso",txt:antes27()?"O roteiro começa em 4 de janeiro, mas você já pode adiantar.":w?"Dois blocos de 1 hora.":"Se quiser treinar, estes são os próximos."}},
-  alvos:["prova1","prova2"],txtProvas:"Faça as provas de anos anteriores com tempo de prova e anote seus acertos.",linkProvas:["Provas e gabaritos no site do Inep","https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos"],
-  provas:["1º simulado, junho","2º simulado, agosto","3º simulado, setembro","4º simulado, começo de outubro","5º simulado, até 24 de outubro"].map((tit,i)=>({id:"p"+(i+1),tit,campos:[["lc","Linguagens (45)",45],["ch","Humanas (45)",45],["mt","Matemática (45)",45],["cn","Natureza (45)",45],["rd","Redação (1.000)",1000]]})),
-  datas:{verificado:"2026-12-29",fonte:"https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem",etapas:[
-    {id:"isencao",nome:"Pedido de isenção da taxa",inicio:null,fim:null,texto:"Abril",oficial:false,info:"Para quem não vai pagar a inscrição. É um pedido separado, antes dela."},
-    {id:"inscricao",nome:"Inscrição",inicio:null,fim:null,texto:"Maio e junho",oficial:false,info:"Mesmo com a isenção aprovada, é preciso se inscrever."},
-    {id:"prova1",nome:"1º dia de prova",inicio:"2027-11-07",fim:null,texto:"",oficial:false,info:"Linguagens, Humanas e Redação."},
-    {id:"prova2",nome:"2º dia de prova",inicio:"2027-11-14",fim:null,texto:"",oficial:false,info:"Matemática e Natureza."},
-    {id:"resultado",nome:"Resultado",inicio:null,fim:null,texto:"Janeiro de 2028",oficial:false,info:""}]}},
-obmep:{id:"obmep",fixo:1,nome:"OBMEP do zero",prova:"OBMEP 2027",sub:"Matemática das duas fases, nos três níveis",cor:"#ffdf5a",aba:"Assuntos",NIV:["Base","Intermediário","OBMEP"],
-  desc:["nível básico: um ou dois passos, enunciado curto, linguagem simples, para quem está começando do zero","nível intermediário: dois ou três passos, com uma situação concreta e alguma ideia além da conta direta","nível da 1ª fase da OBMEP: exige raciocínio e uma boa ideia, não fórmula decorada; enunciado curto e curioso, alternativas erradas que vêm de erros plausíveis"],
-  alt:5,cols:MESES,colsN:MESESN,etapaAtual:mes27,dif:m=>m<3?0:m<5?1:2,minQ:7.5,niveis:{1:"6º e 7º anos",2:"8º e 9º anos",3:"ensino médio"},
-  aluno(){return`do ${this.niveis[nv()]}, que começa do zero e se prepara para a OBMEP 2027, nível ${nv()}.`},
-  grade(d){const w=d.getDay(),f=etapa("fase1"),f2=f&&dataOk(f.inicio)&&d>=new Date(+dia_(f.inicio)+864e5);
-    return{mats:{0:["lo","ge"],1:["ar","lo"],2:["ge","co"],3:["al","lo"],4:["ar","ge"],5:["co","al"],6:[]}[w],mais:w!=6?[]:f2?[["fase2","#f4f4f1","2ª fase","Escrever a solução de um problema","30 minutos"],["simulados","#5cb8ff","Prova antiga","Uma 2ª fase oficial, com tempo","3 horas"]]:[["simulados","#f4f4f1","Simulado","Treinar no formato da 1ª fase","10 ou 20 questões"],["fase2","#ffa45c","Desafio","Um problema para explicar por escrito","30 minutos"]],
-    tit:w?"Hoje na matemática":"Domingo é descanso",txt:antes27()?"O plano começa em 4 de janeiro, mas você já pode adiantar.":w==6?"Sábado é dia de prova.":w?"Dois blocos de 30 minutos.":"Se quiser treinar, estes são os próximos."}},
-  alvos:["fase1","fase2"],txtProvas:"Este é o treino mais importante, porque a OBMEP usa muitas figuras e as questões criadas aqui não têm. Faça com tempo marcado e anote o resultado.",linkProvas:["Provas e soluções no site da OBMEP","https://www.obmep.org.br/provas.htm"],maisProvas:["Banco de Questões da OBMEP","https://www.obmep.org.br/banco.htm"],
-  provas:[[2021,1,"março"],[2022,1,"abril"],[2023,1,"começo de maio"],[2024,1,"fim de maio"],[2025,1,"primeira semana de junho"],[2022,2,"julho"],[2023,2,"agosto"],[2024,2,"setembro"],[2025,2,"começo de outubro"]].map(([a,f,q],i)=>({id:"p"+(i+1),tit:`${a}, ${f}ª fase · ${q}`,campos:[["ac",f==1?"Acertos (de 20)":"Pontos (de 120)",f==1?20:120]]})),
-  disc:{aba:"2ª fase",max:20,oque:"2ª fase da OBMEP, com problemas discursivos de matemática",pedido:"Uma situação simples e curiosa, com três itens: o primeiro é um caso pequeno e fácil, o segundo prepara a ideia e o terceiro exige justificativa.",crit:"Valorize raciocínio correto e justificativa, aceite caminhos diferentes da solução de referência e dê pontos parciais. Resposta certa sem justificativa vale pouco.",
-    intro:"Aqui não há alternativas: você escreve como pensou, e isso vale nota. Resolva no papel, passe a solução para o app e a IA dá uma nota de 0 a 20.",dicas:["Explicar de onde veio cada resultado, mesmo que pareça óbvio.","Tentar todos os itens. O primeiro costuma ser fácil e ajuda nos outros.","Escrever o que você descobriu, mesmo sem terminar."],ver:["Como escrever uma solução","t-lo-7"]},
-  datas:{verificado:"2026-12-29",fonte:"https://www.obmep.org.br/calendario.htm",etapas:[
-    {id:"inscricao",nome:"Inscrição",inicio:null,fim:null,texto:"Fevereiro e março",oficial:false,info:"Quem inscreve é a escola: pergunte na direção se ela vai participar."},
-    {id:"fase1",nome:"1ª fase",inicio:"2027-06-08",fim:null,texto:"",oficial:false,info:"Na escola. 20 questões de múltipla escolha em 2h30."},
-    {id:"classificados",nome:"Lista de classificados",inicio:null,fim:null,texto:"Agosto",oficial:false,info:"Passam as maiores notas de cada nível na escola."},
-    {id:"fase2",nome:"2ª fase",inicio:"2027-10-16",fim:null,texto:"",oficial:false,info:"6 problemas discursivos em 3 horas, 20 pontos cada."},
-    {id:"premiados",nome:"Lista de premiados",inicio:null,fim:null,texto:"Dezembro",oficial:false,info:""}]}}};
-/* O OBI do zero tem editor de Python e juiz próprios, por isso continua no app dele. */
-const FORA=[{nome:"OBI do zero",sub:"Programação em Python, com corretor de código",cor:"#7be08a",url:"https://claude.ai/artifact/F1dHnTDjB6CpyKgbqPDc3U"}];
+/* O app começa vazio: cada pessoa cria os próprios cursos. Para voltar a oferecer um pronto, ele entra em FIXOS.
+   ANTIGOS vieram prontos até a 1.3. O progresso neles continua na conta, no backup e em "Apagar minha conta". */
+const FIXOS={},ANTIGOS=["enem","obmep"];
 /* ---------- curso criado pela IA: do documento salvo para o formato do motor ---------- */
 const isoDe=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const dataProva=x=>dataOk(x.dp)?x.dp:x.datas?.etapas.find(e=>e.id=="prova")?.inicio;
@@ -60,7 +26,7 @@ function daIA(x){const N=x.n,ini=x.criado,dp=dataProva(x),fim=dataOk(dp)?+dia_(d
     datas:x.datas,AREAS,MATERIAS,doc:x}}
 /* ---------- abrir e fechar ---------- */
 function fechaCurso(){E++;ger?.ctl?.abort();for(const k in vivo)vivo[k].c.abort();for(const k in aulas)aulas[k].c?.abort();ger=null;C=null;for(const o of[REG,rasc,vivo,aulas])for(const k in o)delete o[k];aberto.clear();filtro="";area="mix";salvaErro="";sobre=""}
-function veste(def){C=def;const c=CONTEUDO[C.id]||C;({AREAS,MATERIAS}=c);PRONTAS=c.PRONTAS||{};AULAS=c.AULAS||{};DISCURSIVAS=c.DISCURSIVAS||[];M=Object.fromEntries(MATERIAS.map(m=>[m.id,m]));NIV=C.NIV;DESC=C.desc;ALT=C.alt;CE=!!C.ce;DT=D.config?.datas||C.datas}
+function veste(def){C=def;const c=self.CONTEUDO?.[C.id]||C;({AREAS,MATERIAS}=c);PRONTAS=c.PRONTAS||{};AULAS=c.AULAS||{};DISCURSIVAS=c.DISCURSIVAS||[];M=Object.fromEntries(MATERIAS.map(m=>[m.id,m]));NIV=C.NIV;DESC=C.desc;ALT=C.alt;CE=!!C.ce;DT=D.config?.datas||C.datas}
 async function abreCurso(id){const def=FIXOS[id]||(Object.hasOwn(MEUS,id)&&daIA(MEUS[id]));fechaCurso();if(!def)return false;
   const e=E;pronto=false;D=Object.fromEntries(COLS.map(c=>[c,{}]));veste(def);
   (async()=>{try{const v=await Promise.all(COLS.map(c=>leLista(id+"_"+c)));if(e!=E)return;COLS.forEach((c,i)=>D[c]=v[i]);DT=D.config.datas||C.datas;pronto=true;resume();if(volta){tab=volta.tab||tab;Object.assign(rasc,volta.c);(volta.o||[]).forEach(k=>aberto.add(k));volta=null}}
@@ -92,11 +58,13 @@ function cartaoCurso(c){const r=RES[c.id],pv=r?.p||(()=>{const e=(c.datas?.etapa
 function vCursos(){const meus=Object.values(MEUS).sort((a,b)=>b.criado-a.criado).map(x=>({id:x.id,nome:x.nome,sub:x.sub,cor:x.cor,datas:{etapas:(x.datas?.etapas||[]).map(e=>e.id=="prova"&&dataOk(x.dp)?{...e,inicio:x.dp}:e)}}));
   const l=[...meus,...Object.values(FIXOS)].sort((a,b)=>(RES[b.id]?.ult||"").localeCompare(RES[a.id]?.ult||""));
   return`<div class="cab"><b class="marca">Gabaritaí</b><span class="redondos"><button class="ic" data-go="/aparencia" aria-label="Aparência">${ICO("cores")}</button><button class="eu_" style="--c:${esc(PF.cor)}" data-go="/conta" aria-label="Sua conta">${esc(cap(PF.nome)[0])}</button></span></div>
-<h1>Olá, ${esc(PF.nome)}</h1><p class="m" style="margin-top:10px">Escolha um curso para estudar hoje.</p>
-<div class="cursos">${l.map(cartaoCurso).join("")}${FORA.map(f=>`<a class="curso meia" href="${f.url}" style="--c:${f.cor}"><span class="qd">Abre em outro app</span><span><strong>${f.nome}</strong><span>${f.sub}</span></span><span class="s">Abrir</span></a>`).join("")}<button class="curso meia mais" data-go="/novo"><span class="qd">Outra prova?</span><span><strong>Criar um curso</strong><span>Diga a prova, e a IA monta o plano do zero</span></span><span class="s">${NV.ctl?"Criando agora…":"Começar"}</span></button></div>`}
+<h1>Olá, ${esc(PF.nome)}</h1>${l.length?`<p class="m" style="margin-top:10px">Escolha um curso para estudar hoje.</p>
+<div class="cursos">${l.map(cartaoCurso).join("")}<button class="curso mais" data-go="/novo"><span><strong>Criar outro curso</strong><span>Diga a prova, e a IA monta o plano do zero</span></span>${NV.ctl?`<span class="s carga">Criando agora…</span>`:""}</button></div>`:vVazio()}`}
+const vVazio=()=>`<div class="cursos"><button class="curso primeiro" data-go="/novo" style="--c:#7be08a"><span class="res"><strong>Crie seu primeiro curso</strong>${broto(0,1)}</span><span>Diga qual prova você vai fazer. A IA divide o conteúdo em matérias e etapas, e você estuda do zero até o nível da prova.</span><span class="cta${NV.ctl?" carga":""}">${NV.ctl?"Criando agora…":"Começar"}</span></button></div>
+<section class="g"><h2>Ou comece por uma destas</h2><div class="r chips" style="margin-top:12px">${IDEIAS.map(x=>`<button data-a="comeca" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div></section>`;
 /* ---------- criar curso ---------- */
 const NV={prova:"",data:"",base:"Começando do zero",dias:5,min:60,obs:"",fase:"",err:"",ctl:null};
-const IDEIAS=["Vestibulinho da Etec","Instituto Federal (técnico integrado)","EPCAR","Colégio Naval","EsPCEx","Fuvest","Encceja","Prova teórica da CNH","Concurso do INSS","Exame da OAB, 1ª fase"];
+const IDEIAS=["Enem","OBMEP","Vestibulinho da Etec","Instituto Federal (técnico integrado)","EPCAR","Colégio Naval","EsPCEx","Fuvest","Encceja","Prova teórica da CNH","Concurso do INSS","Exame da OAB, 1ª fase"];
 const BASES=["Começando do zero","Sei o básico","Só quero revisar"];
 const opcoes=(k,l,f=x=>x)=>`<div class="r chips" style="margin-top:8px">${l.map(x=>`<button type="button" data-a="nv" data-k="${k}" data-v="${esc(x)}" aria-pressed="${NV[k]==x}">${esc(f(x))}</button>`).join("")}</div>`;
 function vNovo(){const amanha=isoDe(new Date(Date.now()+864e5));

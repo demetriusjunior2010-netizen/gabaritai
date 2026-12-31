@@ -21,8 +21,9 @@ function pintaAbas(h){const e=$("nav"),s=h.replace(/aria-current="page"/g,"");if
   else{const d=document.createElement("div");d.innerHTML=h;const n=e.querySelectorAll("button");d.querySelectorAll("button").forEach((b,i)=>b.hasAttribute("aria-current")?n[i].setAttribute("aria-current","page"):n[i].removeAttribute("aria-current"))}
   const i=[...e.querySelectorAll("button")].findIndex(b=>b.hasAttribute("aria-current"));if(i>=0)e.style.setProperty("--i",i);$("abas").hidden=!h}
 /* A entrada só acontece quando a tela muda. Se a mesma tela é redesenhada no meio, continua de onde estava. */
-let telaAntes="",entrou=0,ligeira=false,entraT;
+let pousou=false,telaAntes="",entrou=0,ligeira=false,entraT;
 function anima(chave){const e=$("app"),t=performance.now();
+  if(pousou){pousou=false;telaAntes=chave;e.className="";clearTimeout(entraT);return}
   if(chave!=telaAntes){telaAntes=chave;entrou=t;e.className="entra"+(ligeira?" ligeira":"");e.style.setProperty("--ja","0ms");clearTimeout(entraT);entraT=setTimeout(()=>e.className="",1100)}
   else if(e.className)e.style.setProperty("--ja",-Math.round(t-entrou)+"ms");
   ligeira=false}
@@ -30,3 +31,30 @@ document.addEventListener("click",e=>{ligeira=!!e.target.closest?.("#nav button,
 /* Toque: uma gota que se espalha a partir do dedo. */
 document.addEventListener("pointerdown",e=>{const b=e.target.closest?.(".b,.curso,.hoje button,.mats button,.tema");if(!b||b.disabled||document.documentElement.classList.contains("calma")||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
   const r=b.getBoundingClientRect(),d=2*Math.max(r.width,r.height),o=document.createElement("span");o.className="onda";o.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.append(o);setTimeout(()=>o.remove(),700)});
+/* Deslizar para os lados troca de aba. A tela vizinha é desenhada ao lado e as duas seguem o dedo; ao soltar, ela pousa no lugar ou volta. */
+{let g=null;const calmo=()=>document.documentElement.classList.contains("calma")||matchMedia("(prefers-reduced-motion:reduce)").matches;
+const abas=()=>[...$("nav").querySelectorAll("button")];
+/* Não rouba o gesto de quem escreve, rola algo para o lado ou usa o Voltar do Android na beirada. */
+const livre=(e,x)=>{if($("abas").hidden||document.querySelector("dialog[open]")||x<24||x>innerWidth-24)return false;
+  for(;e&&e!=document.body;e=e.parentElement){if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)||e.scrollWidth>e.clientWidth+4&&/auto|scroll/.test(getComputedStyle(e).overflowX))return false}return true};
+const vizinha=d=>{const n=g.i+d,b=g.bs[n];if(!b)return null;if(g.v[d])return g.v[d];
+  const p=document.createElement("div"),m=document.createElement("main");p.className="vizinha";p.setAttribute("aria-hidden","true");p.inert=true;m.innerHTML='<div></div>'+telaCurso(b.dataset.go)[0].replace(/ (id|for)="[^"]*"/g,"");m.style.marginTop=g.topo+"px";p.append(m);document.body.append(p);return g.v[d]=p};
+const poe=(x,ms)=>{const a=$("app"),w=innerWidth,t=ms?`transform ${ms}ms cubic-bezier(.2,.7,.2,1)`:"none";a.style.transition=t;a.style.transform=`translateX(${x}px)`;
+  for(const d of[-1,1]){const p=g.v[d];if(p){p.style.transition=t;p.style.transform=`translateX(${x+d*w}px)`}}
+  const f=Math.max(0,Math.min(g.bs.length-1,g.i-x/w));$("nav").style.setProperty("--i",f)};
+const limpa=()=>{if(!g)return;const a=$("app");clearTimeout(g.t);a.style.transition=a.style.transform="";$("nav").classList.remove("solto");for(const d of[-1,1])g.v[d]?.remove();g=null};
+addEventListener("touchstart",e=>{if(g){if(g.fim)return;if(g.anda)solta(true);else g=null;return}if(e.touches.length>1)return;const t=e.touches[0];if(!livre(e.target,t.clientX))return;
+  const bs=abas(),i=bs.findIndex(b=>b.hasAttribute("aria-current"));if(i<0||bs.length<2)return;g={x:t.clientX,y:t.clientY,bs,i,v:{},anda:false,dx:0,px:t.clientX,pt:e.timeStamp,vel:0,hash:location.hash};
+  /* No próprio alvo: se a tela for redesenhada no meio do gesto, os eventos dele não chegam mais à janela. */
+  for(const[n,f]of[["touchmove",move],["touchend",larga],["touchcancel",perde]])e.target.addEventListener(n,f,{passive:true})},{passive:true});
+function move(e){if(!g||g.fim)return;const t=e.touches[0];let dx=t.clientX-g.x;const dy=t.clientY-g.y;
+  if(!g.anda){if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){g=null;return}if(Math.abs(dx)<12||Math.abs(dx)<1.4*Math.abs(dy))return;g.anda=true;g.x+=Math.sign(dx)*12;dx=t.clientX-g.x;g.topo=$("app").offsetTop;$("nav").classList.add("solto")}
+  if(location.hash!=g.hash)return limpa();
+  const dt=e.timeStamp-g.pt;if(dt>0){g.vel=.6*(t.clientX-g.px)/dt+.4*g.vel;g.px=t.clientX;g.pt=e.timeStamp}
+  g.dx=vizinha(dx<0?1:-1)?dx:dx*.22;if(!calmo())poe(g.dx)}
+function solta(volta,t){if(!g)return;if(!g.anda){g=null;return}const d=g.dx<0?1:-1,w=innerWidth,parado=t-g.pt>90,v=parado?0:g.vel,vai=!volta&&g.v[d]&&g.hash==location.hash&&(Math.abs(g.dx)>w*.3&&v*d<=.15||-v*d>.35&&Math.abs(g.dx)>24);
+  g.fim=true;const resta=vai?w-Math.abs(g.dx):Math.abs(g.dx),ms=calmo()?0:Math.round(Math.min(320,Math.max(150,resta/Math.max(1.1,Math.abs(v)))));
+  if(!calmo())poe(vai?-d*w:0,ms);
+  g.t=setTimeout(()=>{if(!vai||g.hash!=location.hash)return limpa();const b=g.bs[g.i+d];pousou=true;addEventListener("hashchange",()=>{pousou=false;scrollTo(0,0);limpa()},{once:true});ir(b.dataset.go)},ms+(ms?20:0))}
+function larga(e){if(g&&!g.fim)solta(false,e.timeStamp)}
+function perde(){if(g&&!g.fim)solta(true,0)}}

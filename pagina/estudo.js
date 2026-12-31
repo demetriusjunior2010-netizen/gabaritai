@@ -1,4 +1,4 @@
-/* Tela de estudo: o mesmo motor de "Enem do zero" e "OBMEP do zero", servindo para qualquer curso.
+/* Tela de estudo: o motor dos apps "do zero", servindo para qualquer curso.
    Ordem de carga: estudo.js, conta.js, cursos.js, app.js. Os cursos prontos ficam em cursos/. */
 const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 /* ---------- curso aberto: estas variáveis mudam em abreCurso() (cursos.js) ---------- */
@@ -351,7 +351,7 @@ ${f?`<div style="margin-top:22px">${f.qs.map((q,i)=>questao(q,i,f.r[i],1,0,t.n))
 /* ---------- navegação: #curso-tela, como #enem-t-mat-1. Telas fora de curso: cursos, novo, conta ---------- */
 const partes=()=>{const h=location.hash.slice(1),i=h.indexOf("-");return i<0?[h,""]:[h.slice(0,i),h.slice(i+1)]};
 const rota=()=>partes()[1]||"hoje",ir=r=>{location.hash=r[0]=="/"?r.slice(1):C.id+"-"+r};
-function telaCurso(){const r=rota();let h,at=r;
+function telaCurso(r=rota()){let h,at=r;
   if(r[1]=="-"&&r[0]=="m"&&M[r.slice(2)]){h=vMateria(M[r.slice(2)]);at="materias"}
   else if(r.startsWith("t-")&&top_(r.slice(2))){h=vTopico(top_(r.slice(2)));at="materias"}
   else if(r.startsWith("r-")){h=vR(r.slice(2));at="perfil"}

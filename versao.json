@@ -1,7 +1,7 @@
 {
- "codigo": 4,
- "nome": "1.3",
- "novidades": "Telas novas em blocos, animações, tela de Aparência com claro, escuro e cinco temas.",
- "arquivo": "Gabaritai-1.3.apk",
- "sha256": "e8c24f28dcd36f10ee08299317210f8ba2be7f03365b624573dd9037eb4fa36f"
+ "codigo": 5,
+ "nome": "1.4",
+ "novidades": "Você cria seus próprios cursos desde o começo, e agora dá para deslizar a tela para trocar de aba.",
+ "arquivo": "Gabaritai-1.4.apk",
+ "sha256": "fc3472768bbd7465e4161c2a0eb9ff1c45b6663cea2c11aa5e13003d665ad55f"
 }

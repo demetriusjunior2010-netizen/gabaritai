@@ -153,3 +153,9 @@ summary{list-style:none;gap:10px}summary::-webkit-details-marker{display:none}su
 .bl>#pm:empty{margin:0!important}
 [data-modo=claro] .bo,[data-modo=claro] .li .dots i{box-shadow:inset 0 0 0 3px var(--c)}
 .duas>*{display:flex;flex-direction:column;justify-content:flex-start}
+/* Primeiro curso */
+.curso.primeiro{min-height:0;gap:18px}.curso.primeiro strong{font-size:36px}.curso.primeiro .broto .terra{fill:rgba(0,0,0,.18)}.curso.primeiro .broto .caule{stroke:#0b3d1a}.curso.primeiro .broto .fo{fill:#0b3d1a}.cta{display:block;background:#000;color:#fff;border-radius:14px;padding:13px 18px;font-weight:750;text-align:center}
+.curso.mais:last-child{min-height:0;padding:22px 18px}.curso.mais strong{font-size:26px}
+/* Deslize entre abas */
+#app{touch-action:pan-y pinch-zoom}html{overflow-x:hidden}.vizinha{position:fixed;top:0;right:0;bottom:0;left:0;overflow:hidden;background:var(--bg);z-index:4;will-change:transform;transform:translateX(100%)}.vizinha>main{min-height:100%}
+#nav.solto .marca_{transition:none}

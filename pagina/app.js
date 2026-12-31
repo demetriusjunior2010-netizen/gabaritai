@@ -20,6 +20,7 @@ function acaoGeral(a,b){const fica=()=>{const y=scrollY;draw();scrollTo(0,y)};
     case"cor":salvaPerfil({...PF,cor:b.dataset.c}).then(fica,()=>{$("okp").textContent="Não consegui salvar agora."});break;
     case"nv":NV[b.dataset.k]=isNaN(b.dataset.v)?b.dataset.v:+b.dataset.v;b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x==b));break;
     case"ideia":NV.prova=$("nprova").value=b.dataset.v;$("nprova").focus();break;
+    case"comeca":if(!NV.ctl)NV.prova=b.dataset.v;location.hash="novo";break;
     case"nvpara":NV.ctl?.abort();break;
     case"datas":fica();confereDatas();break;
     case"detalha":if(MT[C.id]?.err)delete MT[C.id];detalha(C.id);fica();break;

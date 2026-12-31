@@ -1,8 +1,8 @@
 # Gabaritaí
 
-Cursinhos do zero para a prova que você escolher: Enem e OBMEP prontos, e outros criados com IA.
+Cursinhos do zero para a prova que você escolher: cada pessoa cria os seus com IA.
 
-[Baixar o app para Android](https://raw.githubusercontent.com/demetriusjunior2010-netizen/gabaritai/main/Gabaritai-1.3.apk)
+[Baixar o app para Android](https://raw.githubusercontent.com/demetriusjunior2010-netizen/gabaritai/main/Gabaritai-1.4.apk)
 
 ## Firebase
 
@@ -21,7 +21,7 @@ O app tem projeto próprio: `gabaritai-fce06`, separado do Minhas Notas. A liga�
 
 ## Pastas
 
-- `pagina/`: telas, motor de estudo e cursos prontos (a mesma página que roda no Claude). `tema.js` tem os temas e `vida.js` as animações e telas de espera.
+- `pagina/`: telas e motor de estudo (a mesma página que roda no Claude). `tema.js` tem os temas e `vida.js` as animações, telas de espera e o deslize entre abas.
 - `android/`: o aplicativo. `web/` tem login, IA, backup e atualização.
 - `versao.json`: o que o app consulta para saber se há versão nova.
 
