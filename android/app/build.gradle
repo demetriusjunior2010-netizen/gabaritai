@@ -1,5 +1,6 @@
 plugins { id 'com.android.application' }
 
+def nuvem = new groovy.json.JsonSlurper().parse(file('../web/firebase.json'))
 def versao = new groovy.json.JsonSlurper().parse(file('../../versao.json'))
 // A chave de assinatura fica fora do repositório: aponte GABARITAI_CHAVE para o chave.properties.
 def chave = new Properties()
@@ -16,6 +17,9 @@ android {
         versionCode versao.codigo as int
         versionName versao.nome
         buildConfigField 'String', 'FONTE', '"https://raw.githubusercontent.com/demetriusjunior2010-netizen/gabaritai/main/"'
+        buildConfigField 'String', 'NUVEM_CHAVE', "\"${nuvem.apiKey}\""
+        buildConfigField 'String', 'NUVEM_PROJETO', "\"${nuvem.projectId}\""
+        buildConfigField 'String', 'NUVEM_APP', "\"${nuvem.androidAppId}\""
     }
     buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_11; targetCompatibility JavaVersion.VERSION_11 }
@@ -42,4 +46,5 @@ android {
 dependencies {
     implementation 'androidx.core:core:1.13.1'
     implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'com.google.firebase:firebase-appcheck-playintegrity:20.1.1'
 }

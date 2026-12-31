@@ -1,7 +1,7 @@
 /* Firebase: conta por e-mail e senha e uma cópia dos dados no aparelho, que vai para a conta quando há internet.
    Cada documento do app fica em gabaritai/<uid>/<lista>/<id>, como texto JSON. */
 import { initializeApp } from 'firebase/app';
-import { initializeAuth, browserLocalPersistence, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut, connectAuthEmulator } from 'firebase/auth';
+import { initializeAuth, browserLocalPersistence, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut, deleteUser, reauthenticateWithCredential, EmailAuthProvider, connectAuthEmulator } from 'firebase/auth';
 import { initializeFirestore, persistentLocalCache, doc, collection, getDoc, getDocs, getDocFromCache, getDocsFromCache, getDocsFromServer, setDoc, deleteDoc, waitForPendingWrites, connectFirestoreEmulator } from 'firebase/firestore';
 
 const app = initializeApp(window.CONFIG_NUVEM);
@@ -33,6 +33,8 @@ window.Nuvem = {
   criar: (e, s) => createUserWithEmailAndPassword(auth, e, s),
   esqueci: e => sendPasswordResetEmail(auth, e),
   sair: () => signOut(auth),
+  confirma: s => reauthenticateWithCredential(auth.currentUser, EmailAuthProvider.credential(auth.currentUser.email, s)),
+  apagaLogin: () => deleteUser(auth.currentUser),
   /* Devolve true se tudo já chegou ao servidor. */
   enviado: ms => Promise.race([waitForPendingWrites(db).then(() => true), new Promise(r => setTimeout(() => r(false), ms))]),
   doServidor: async p => (await getDocsFromServer(collection(db, ...lugar(p)))).docs.map(d => d.id),

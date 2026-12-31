@@ -1,7 +1,7 @@
 {
- "codigo": 1,
- "nome": "1.0",
- "novidades": "Primeira versão do Gabaritaí para Android.",
- "arquivo": "Gabaritai-1.0.apk",
- "sha256": "4b49f8c0efa18c9a066f240ea5f8823a62c5c794e853d324dee0bbdaf77160de"
+ "codigo": 2,
+ "nome": "1.1",
+ "novidades": "Conta própria do Gabaritaí, telas separadas para entrar e criar conta, e botão para voltar e tentar outra conta.",
+ "arquivo": "Gabaritai-1.1.apk",
+ "sha256": "dceec7dd33a6ccabca7e4718b6200a844b24d849237a738c64af8a7b81ff6f74"
 }

@@ -2,26 +2,22 @@
 
 Cursinhos do zero para a prova que você escolher: Enem e OBMEP prontos, e outros criados com IA.
 
-[Baixar o app para Android](https://raw.githubusercontent.com/demetriusjunior2010-netizen/gabaritai/main/Gabaritai-1.0.apk)
+[Baixar o app para Android](https://raw.githubusercontent.com/demetriusjunior2010-netizen/gabaritai/main/Gabaritai-1.1.apk)
 
-## Ligar o Firebase (uma vez)
+## Firebase
 
-O app usa o mesmo projeto do Minhas Notas (`minhas-notas-78878`).
+O app tem projeto próprio: `gabaritai-fce06`, separado do Minhas Notas. A ligação fica em `android/web/firebase.json`.
 
-1. **Salvar na conta.** Em [Firestore › Regras](https://console.firebase.google.com/project/minhas-notas-78878/firestore/rules), mantenha tudo o que já existe e cole este bloco logo abaixo da linha `match /databases/{database}/documents {`. Depois toque em **Publicar**.
+1. **Login:** Authentication › E-mail/senha ativado.
+2. **Banco:** as regras do Firestore são as de `android/firestore.rules`.
+3. **IA:** AI Logic com **Gemini Developer API**, no plano Spark, que não cobra.
+4. **App Check:** a IA só responde ao aplicativo verificado pelo Google. Em App Check › Apps, registre o app Android com **Play Integrity** e este SHA-256:
 
    ```
-   match /gabaritai/{uid} {
-     allow read, write: if request.auth != null && request.auth.uid == uid;
-     match /{lista}/{id} {
-       allow read, write: if request.auth != null && request.auth.uid == uid;
-     }
-   }
+   EE:33:68:F3:F5:D1:87:5A:A3:A3:FC:70:2A:C7:A4:F5:12:39:49:32:8A:23:30:E7:A4:01:31:0B:13:A6:83:DD
    ```
 
-2. **IA.** Em [AI Logic](https://console.firebase.google.com/project/minhas-notas-78878/ailogic), toque em **Começar** e escolha **Gemini Developer API**. Fique no plano Spark, que não cobra.
-
-Sem o passo 1, o app só funciona sem conta. Sem o passo 2, só o conteúdo pronto funciona.
+   Como o app não está na Play Store, nas configurações avançadas não exija `PLAY_RECOGNIZED` nem `LICENSED`, e use integridade do dispositivo (*device integrity*). A Play Integrity API precisa estar ativada no Google Cloud do projeto.
 
 ## Pastas
 

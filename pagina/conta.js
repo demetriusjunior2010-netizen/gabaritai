@@ -26,13 +26,13 @@ async function abreConta(){fase="abrindo";errConta="";draw();
       const eu=await u.me();nomeConta=eu.name||"";
       const p=await espera(docPerfil().get(),15000);PF=p.exists?copia(p.data()):null;if(self.APP&&await APP.visitante())return;if(PF)await lePessoais()}
     fase=PF?(lsLe("saiu")?"fora":"dentro"):"novo"}
-  catch(e){fase="erro";errConta="Não consegui abrir sua conta. Confira a internet e tente de novo."}
+  catch(e){fase="erro";errConta=self.APP?APP.motivo(e):"Não consegui abrir sua conta. Confira a internet e tente de novo."}
   draw()}
 async function salvaPerfil(p){if(local){lsPoe("perfil",p);PF=p;return}await espera(docPerfil().set(copia(p)),15000);PF=p}
 async function criaConta(){const n=nomeOk($("nome")?.value);if(!n){errConta="Escreva o seu nome para entrar.";draw();$("nome")?.focus();return}
   if(entrando)return;entrando=true;errConta="";draw();
   try{await salvaPerfil({nome:n,cor:PF?.cor||CORES[0],desde:PF?.desde||Date.now()});lsPoe("saiu",null);fase="dentro"}
-  catch{errConta="Sua conta abriu, mas não deixou salvar. Se este app foi compartilhado com você, peça ao dono acesso de Colaborador. Você também pode usar só neste aparelho."}
+  catch(e){errConta=self.APP?APP.motivo(e):"Sua conta abriu, mas não deixou salvar. Se este app foi compartilhado com você, peça ao dono acesso de Colaborador. Você também pode usar só neste aparelho."}
   entrando=false;draw();scrollTo(0,0)}
 const nomeOk=s=>String(s||"").replace(/\s+/g," ").trim().slice(0,40);
 function sair(){guardaRes();fechaCurso();if(self.APP&&!local)return APP.sair();lsPoe("saiu",1);fase="fora";history.replaceState(null,"","#cursos");draw();scrollTo(0,0)}
@@ -42,9 +42,9 @@ const CARTAZ=(()=>{const v=["......a","a....ab","ab..ab.",".abab..","..ab..."],k
 function vLogin(){const f=fase,oi=PF?esc(PF.nome):"";
   const corpo=f=="abrindo"?`<p class="m" role="status">Abrindo sua conta…</p>`
   :f=="entrar"||f=="juntar"?APP.tela(f)
-  :f=="erro"?`<p class="warn" role="alert">${esc(errConta)}</p><div class="r"><button class="b" data-a="tentar">Tentar de novo</button><button class="b o" data-a="local">Usar só neste aparelho</button></div>`
+  :f=="erro"?`<p class="warn" role="alert">${esc(errConta)}</p><div class="r"><button class="b" data-a="tentar">Tentar de novo</button><button class="b o" data-a="local">Usar só neste aparelho</button></div>${self.APP?APP.outra():""}`
   :f=="fora"?`<h2>Olá de novo, ${oi}</h2><p class="m" style="margin-top:8px">Seus cursos e resultados estão guardados.</p><button class="b" data-a="voltar">Entrar como ${oi}</button>`
-  :`<form data-f="conta"><label for="nome"><b>Como você quer ser chamado?</b></label><input id="nome" maxlength="40" autocomplete="given-name" value="${esc(rasc.nome??nomeConta.split(" ")[0])}" ${entrando?"readonly":""}>${errConta?`<p class="warn" role="alert">${esc(errConta)}</p>`:""}<div class="r" style="margin-top:12px"><button class="b" type="submit" ${entrando?"disabled":""}>${entrando?"Entrando…":"Criar minha conta"}</button>${errConta&&!local?`<button class="b o" type="button" data-a="local">Usar só neste aparelho</button>`:""}</div></form><p class="m s" style="margin-top:14px">${local?"Seus dados ficam só neste aparelho.":self.APP?"Seus resultados ficam na sua conta.":"Você entra com a sua conta Claude, sem criar outra senha. Seus resultados ficam visíveis só para você."}</p>`;
+  :`<form data-f="conta"><label for="nome"><b>Como você quer ser chamado?</b></label><input id="nome" maxlength="40" autocomplete="given-name" value="${esc(rasc.nome??nomeConta.split(" ")[0])}" ${entrando?"readonly":""}>${errConta?`<p class="warn" role="alert">${esc(errConta)}</p>`:""}<div class="r" style="margin-top:12px"><button class="b" type="submit" ${entrando?"disabled":""}>${entrando?"Entrando…":"Criar minha conta"}</button>${errConta&&!local?`<button class="b o" type="button" data-a="local">Usar só neste aparelho</button>`:""}</div></form><p class="m s" style="margin-top:14px">${local?"Seus dados ficam só neste aparelho.":self.APP?"Seus resultados ficam na sua conta.":"Você entra com a sua conta Claude, sem criar outra senha. Seus resultados ficam visíveis só para você."}</p>${self.APP?APP.outra():""}`;
   return`<div class="login">${CARTAZ}<section><h1>Gabaritaí</h1><p class="ch">Cursinhos do zero para a prova que você escolher.</p>${corpo}</section></div>`}
 function vConta(){return`<button class="back" data-go="/cursos">‹ Meus cursos</button><h1>Sua conta</h1>
 <form data-f="perfil" style="margin-top:20px"><label for="nome"><b>Nome</b></label><div class="con"><input id="nome" maxlength="40" value="${esc(rasc.nome??PF.nome)}"><button class="b" type="submit">Salvar</button></div><p id="okp" class="s" role="status" style="margin-top:8px"></p></form>

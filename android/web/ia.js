@@ -3,9 +3,9 @@
   // Se um modelo não existir mais ou estiver sem cota, tenta o próximo.
   const MODELOS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'], C = window.CONFIG_NUVEM;
   const url = m => `${window.EMULADOR ? 'http://127.0.0.1:9300' : 'https://firebasevertexai.googleapis.com'}/v1beta/projects/${C.projectId}/models/${m}:streamGenerateContent?alt=sse`;
-  const deHttp = s => ({ code: s === 429 || s === 503 ? 'rate_limited' : s === 401 || s === 403 ? 'sampling_disabled' : s === 404 ? 'sem_modelo' : 'falha' });
-  async function chama(modelo, corpo, o, ctl) {
-    let r; try { r = await fetch(url(modelo), { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': C.apiKey }, body: JSON.stringify(corpo), signal: ctl.signal }); }
+  const deHttp = s => ({ code: s === 429 || s === 503 ? 'rate_limited' : s === 401 ? 'appcheck' : s === 403 ? 'sampling_disabled' : s === 404 ? 'sem_modelo' : 'falha' });
+  async function chama(modelo, corpo, o, ctl, prova) {
+    let r; try { r = await fetch(url(modelo), { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': C.apiKey, ...(prova ? { 'X-Firebase-AppCheck': prova } : {}) }, body: JSON.stringify(corpo), signal: ctl.signal }); }
     catch (e) { throw ctl.signal.aborted ? e : { code: 'rede' }; }
     if (!r.ok) throw deHttp(r.status);
     const l = r.body.getReader(), d = new TextDecoder(); let resto = '', text = '', fim = '', recusa = false;
@@ -32,7 +32,12 @@
     const ctl = new AbortController(), para = () => ctl.abort(); if (o.signal?.aborted) throw { code: 'cancelled' };
     o.signal?.addEventListener('abort', para); const relogio = setTimeout(para, 240000);
     try {
-      let erro; for (const m of MODELOS) { try { return await chama(m, corpo, o, ctl); } catch (e) { erro = e; if (ctl.signal.aborted || !['rate_limited', 'sem_modelo'].includes(e?.code)) throw e; } }
+      let prova = ''; if (window.Ponte) {
+        const parou = new Promise((_, no) => ctl.signal.addEventListener('abort', () => no({ code: 'falha' })));
+        try { prova = await Promise.race([Ponte.prova(), parou]); }
+        catch (e) { if (ctl.signal.aborted) throw e; if (!navigator.onLine) throw { code: 'rede' }; window.APP.ERR.appcheck = `O Google não confirmou este aplicativo, então a IA não respondeu. Detalhe: ${String(e?.message || '').slice(0, 160)}`; throw { code: 'appcheck' }; }
+      }
+      let erro; for (const m of MODELOS) { try { return await chama(m, corpo, o, ctl, prova); } catch (e) { erro = e; if (ctl.signal.aborted || !['rate_limited', 'sem_modelo'].includes(e?.code)) throw e; } }
       throw erro.code === 'sem_modelo' ? { code: 'sampling_disabled' } : erro;
     } catch (e) { throw o.signal?.aborted ? { code: 'cancelled', text: e?.text } : e; }
     finally { clearTimeout(relogio); o.signal?.removeEventListener('abort', para); }

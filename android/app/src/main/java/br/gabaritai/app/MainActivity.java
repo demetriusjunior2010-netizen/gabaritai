@@ -19,6 +19,11 @@ import android.webkit.WebViewClient;
 import androidx.core.content.FileProvider;
 import androidx.webkit.WebViewAssetLoader;
 
+import com.google.firebase.FirebaseApp;
+import com.google.firebase.FirebaseOptions;
+import com.google.firebase.appcheck.FirebaseAppCheck;
+import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory;
+
 import org.json.JSONObject;
 
 import java.io.File;
@@ -44,6 +49,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle estado) {
         super.onCreate(estado);
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
+        ligaProva();
         web = new WebView(this);
         web.setBackgroundColor(0xFF000000);
         setContentView(web);
@@ -147,6 +153,13 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** App Check: o Google confirma que o pedido à IA vem deste app. */
+    private void ligaProva() {
+        if (!FirebaseApp.getApps(this).isEmpty()) return;
+        FirebaseApp.initializeApp(this, new FirebaseOptions.Builder().setApiKey(BuildConfig.NUVEM_CHAVE).setProjectId(BuildConfig.NUVEM_PROJETO).setApplicationId(BuildConfig.NUVEM_APP).build());
+        FirebaseAppCheck.getInstance().installAppCheckProviderFactory(PlayIntegrityAppCheckProviderFactory.getInstance());
+    }
+
     private void avisa(String funcao, String erro) {
         runOnUiThread(() -> web.evaluateJavascript("window." + funcao + "(" + (erro == null ? "null" : JSONObject.quote(erro)) + ")", null));
     }
@@ -197,6 +210,15 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public int versao() {
             return BuildConfig.VERSION_CODE;
+        }
+
+        @JavascriptInterface
+        public void prova() {
+            FirebaseAppCheck.getInstance().getAppCheckToken(false).addOnCompleteListener(t -> {
+                boolean ok = t.isSuccessful() && t.getResult() != null;
+                String s = ok ? t.getResult().getToken() : String.valueOf(t.getException() == null ? "sem resposta" : t.getException().getMessage());
+                web.evaluateJavascript("window.__prova(" + ok + "," + JSONObject.quote(s) + ")", null);
+            });
         }
 
         @JavascriptInterface
