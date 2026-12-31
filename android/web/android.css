@@ -1,0 +1,6 @@
+@font-face{font-family:Archivo;font-weight:400 900;font-stretch:75% 125%;src:url(archivo.woff2) format("woff2")}
+#novav{max-width:1008px;margin:16px auto 0;padding:16px;background:#7be08a;color:#000;border-radius:14px;width:calc(100% - 32px)}
+#novav[hidden]{display:none}#novav .r{margin-top:12px}#novav .b{background:#000;color:#fff}#novav .b.o{background:none;color:#000;box-shadow:inset 0 0 0 2px #000}
+dialog{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:20px;max-width:min(480px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto}dialog::backdrop{background:rgba(0,0,0,.75)}
+/* Navegadores do Android sem atualizar (antes de 2021) */
+@supports not (aspect-ratio:1){.bo{width:26px;height:26px}.r{margin-right:-10px}.r>*{margin:0 10px 10px 0}}

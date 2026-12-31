@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Gabaritaí: cada pessoa só lê e grava o que é dela.
+    match /gabaritai/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+      match /{lista}/{id} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+  }
+}

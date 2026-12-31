@@ -1,0 +1,7 @@
+{
+  "name": "gabaritai-android",
+  "private": true,
+  "type": "module",
+  "scripts": { "montar": "node montar.mjs" },
+  "devDependencies": { "esbuild": "^0.25.0", "firebase": "^13.5.1" }
+}

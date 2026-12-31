@@ -1,0 +1,45 @@
+plugins { id 'com.android.application' }
+
+def versao = new groovy.json.JsonSlurper().parse(file('../../versao.json'))
+// A chave de assinatura fica fora do repositório: aponte GABARITAI_CHAVE para o chave.properties.
+def chave = new Properties()
+def arqChave = System.getenv('GABARITAI_CHAVE') ? new File(System.getenv('GABARITAI_CHAVE')) : null
+if (arqChave?.exists()) arqChave.withInputStream { chave.load(it) }
+
+android {
+    namespace 'br.gabaritai.app'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'br.gabaritai.app'
+        minSdk 26
+        targetSdk 34
+        versionCode versao.codigo as int
+        versionName versao.nome
+        buildConfigField 'String', 'FONTE', '"https://raw.githubusercontent.com/demetriusjunior2010-netizen/gabaritai/main/"'
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_11; targetCompatibility JavaVersion.VERSION_11 }
+    signingConfigs {
+        lancamento {
+            if (arqChave?.exists()) {
+                storeFile new File(arqChave.parentFile, chave.arquivo)
+                storePassword chave.senha
+                keyAlias chave.nome
+                keyPassword chave.senha
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (arqChave?.exists()) signingConfig signingConfigs.lancamento
+        }
+    }
+    dependenciesInfo { includeInApk false; includeInBundle false }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
