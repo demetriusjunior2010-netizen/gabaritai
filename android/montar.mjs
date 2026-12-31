@@ -11,10 +11,11 @@ const teste = process.argv[2] === '--teste', saida = teste ? process.argv[3] : j
 const v = JSON.parse(readFileSync(join(raiz, 'versao.json'), 'utf8')), alvo = 'chrome80';
 rmSync(saida, { recursive: true, force: true }); mkdirSync(saida, { recursive: true });
 const js = async (de, para) => writeFileSync(join(saida, para), (await transform(readFileSync(de, 'utf8'), { target: alvo, charset: 'utf8' })).code);
-for (const f of ['tema.js', 'vida.js', 'estudo.js', 'conta.js', 'cursos.js', 'app.js']) await js(join(cima, f), f);
+for (const f of ['tema.js', 'vida.js', 'estudo.js', 'conta.js', 'cursos.js', 'codigo.js', 'rodar.js', 'app.js']) await js(join(cima, f), f);
 for (const f of ['ponte.js', 'app-android.js', 'apoio.js', 'ia.js']) await js(join(web, f), f);
 const css = async (de, para) => writeFileSync(join(saida, para), (await transform(readFileSync(de, 'utf8'), { loader: 'css', target: alvo, charset: 'utf8' })).code);
 await css(join(cima, 'estilo.css'), 'estilo.css'); await css(join(web, 'android.css'), 'android.css');
+cpSync(join(cima, 'py'), join(saida, 'py'), { recursive: true, filter: f => !f.endsWith('.md') }); // o Python
 for (const f of ['DejaVuSans.ttf', 'DejaVuSans-Bold.ttf']) cpSync(join(cima, f), join(saida, f));
 for (const f of ['index.html', 'archivo.woff2', 'jspdf.umd.min.js']) cpSync(join(web, f), join(saida, f));
 await build({ entryPoints: [join(web, 'nuvem.js')], outfile: join(saida, 'nuvem.js'), bundle: true, minify: true, format: 'iife', target: alvo, legalComments: 'none' });

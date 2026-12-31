@@ -11,6 +11,7 @@ const ICO=(o=>k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${o[k]||o.materias
   hoje:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/>',
   materias:'<path d="M12 6.5C10 5 7 4.5 3.5 4.8v13.4C7 17.9 10 18.5 12 20c2-1.5 5-2.1 8.5-1.8V4.8C17 4.5 14 5 12 6.5zM12 6.5V20"/>',
   simulados:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.8M9.5 2.5h5"/>',
+  codigo:'<path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5M13.6 4.5l-3.2 15"/>',
   fase2:'<path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19zM13.5 7l3.5 3.5"/>',
   erros:'<path d="M5 3.5h14v17H5zM9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6"/>',
   perfil:'<circle cx="12" cy="8" r="4"/><path d="M4 20.5c.8-4.3 4-6.3 8-6.3s7.2 2 8 6.3"/>',
@@ -19,7 +20,7 @@ const ICO=(o=>k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${o[k]||o.materias
 let abasAntes="";
 function pintaAbas(h){const e=$("nav"),s=h.replace(/aria-current="page"/g,"");if(s!=abasAntes){abasAntes=s;e.innerHTML=h&&`<i class="marca_"></i>`+h}
   else{const d=document.createElement("div");d.innerHTML=h;const n=e.querySelectorAll("button");d.querySelectorAll("button").forEach((b,i)=>b.hasAttribute("aria-current")?n[i].setAttribute("aria-current","page"):n[i].removeAttribute("aria-current"))}
-  const i=[...e.querySelectorAll("button")].findIndex(b=>b.hasAttribute("aria-current"));if(i>=0)e.style.setProperty("--i",i);$("abas").hidden=!h}
+  const i=[...e.querySelectorAll("button")].findIndex(b=>b.hasAttribute("aria-current"));{const n=e.querySelectorAll("button").length||5;e.style.setProperty("--nt",n);e.classList.toggle("seis",n>5)}if(i>=0)e.style.setProperty("--i",i);$("abas").hidden=!h}
 /* A entrada só acontece quando a tela muda. Se a mesma tela é redesenhada no meio, continua de onde estava. */
 let pousou=false,telaAntes="",entrou=0,ligeira=false,entraT;
 function anima(chave){const e=$("app"),t=performance.now();

@@ -1,7 +1,7 @@
 {
- "codigo": 7,
- "nome": "1.6",
- "novidades": "Corrige o cadastro do Pix: agora aceita a chave aleatória e também o código do QR Code.",
- "arquivo": "Gabaritai-1.6.apk",
- "sha256": "79cbc135ad76def4ebd663167cf7adc4d03e22a8892b6c4a84700a7690a0180f"
+ "codigo": 8,
+ "nome": "1.7",
+ "novidades": "O curso se adapta à prova. Nas de programação, como a OBI, há uma aba Código: editor, Python que roda sem internet, problemas corrigidos na hora e simulado.",
+ "arquivo": "Gabaritai-1.7.apk",
+ "sha256": "3d8b7ef0ffe3d8be8c337ebe8704101c679e92e32c70b6b24296c52cd61e1407"
 }

@@ -2,7 +2,7 @@
 
 Cursinhos do zero para a prova que você escolher: cada pessoa cria os seus com IA.
 
-[Baixar o app para Android](https://raw.githubusercontent.com/demetriusjunior2010-netizen/gabaritai/main/Gabaritai-1.6.apk)
+[Baixar o app para Android](https://raw.githubusercontent.com/demetriusjunior2010-netizen/gabaritai/main/Gabaritai-1.7.apk)
 
 ## Firebase
 
@@ -20,6 +20,13 @@ O app tem projeto próprio: `gabaritai-fce06`, separado do Minhas Notas. A liga�
    Como o app não está na Play Store, nas configurações avançadas não exija `PLAY_RECOGNIZED` nem `LICENSED`, e use integridade do dispositivo (*device integrity*). A Play Integrity API precisa estar ativada no Google Cloud do projeto.
 
 5. **Quem administra:** em Authentication › Users, copie o UID da sua conta. Em Firestore › Dados, crie a coleção `admins` com um documento cujo ID é esse UID (pode ter um campo qualquer). Só pelo console dá para criar administradores.
+
+## Treino de código
+
+Quando a prova pede ou aproveita programação, o curso ganha a aba Código (`pagina/codigo.js`). O Python roda dentro do app, sem internet, em `pagina/rodar.js`, com os arquivos de `pagina/py/`. Ele precisa do Android System WebView 96 ou mais novo.
+
+- A IA cria cada problema com duas soluções diferentes. O app só aceita o problema se as duas derem a mesma resposta nos testes.
+- Em Perfil, dá para ligar ou desligar o treino em qualquer curso.
 
 ## Limite de cursos, Pix e presentes
 
