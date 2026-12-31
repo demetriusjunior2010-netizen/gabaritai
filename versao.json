@@ -1,7 +1,7 @@
 {
- "codigo": 5,
- "nome": "1.4",
- "novidades": "Você cria seus próprios cursos desde o começo, e agora dá para deslizar a tela para trocar de aba.",
- "arquivo": "Gabaritai-1.4.apk",
- "sha256": "fc3472768bbd7465e4161c2a0eb9ff1c45b6663cea2c11aa5e13003d665ad55f"
+ "codigo": 6,
+ "nome": "1.5",
+ "novidades": "Cada pessoa tem 3 cursos, e dá para liberar mais 5 por R$ 5. Agora também dá para apoiar o app com uma doação por Pix.",
+ "arquivo": "Gabaritai-1.5.apk",
+ "sha256": "999bca70ca0968edc7a20db1a5a459f0272c32fbf897b4bcc116b1704c06de9f"
 }
