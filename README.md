@@ -2,7 +2,7 @@
 
 Cursinhos do zero para a prova que você escolher: Enem e OBMEP prontos, e outros criados com IA.
 
-[Baixar o app para Android](https://raw.githubusercontent.com/demetriusjunior2010-netizen/gabaritai/main/Gabaritai-1.1.apk)
+[Baixar o app para Android](https://raw.githubusercontent.com/demetriusjunior2010-netizen/gabaritai/main/Gabaritai-1.2.apk)
 
 ## Firebase
 

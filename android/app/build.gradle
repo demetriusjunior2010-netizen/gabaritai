@@ -20,6 +20,7 @@ android {
         buildConfigField 'String', 'NUVEM_CHAVE', "\"${nuvem.apiKey}\""
         buildConfigField 'String', 'NUVEM_PROJETO', "\"${nuvem.projectId}\""
         buildConfigField 'String', 'NUVEM_APP', "\"${nuvem.androidAppId}\""
+        buildConfigField 'String', 'NUVEM_NUMERO', "\"${nuvem.projectNumber}\""
     }
     buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_11; targetCompatibility JavaVersion.VERSION_11 }

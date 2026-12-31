@@ -1,7 +1,7 @@
 {
- "codigo": 2,
- "nome": "1.1",
- "novidades": "Conta própria do Gabaritaí, telas separadas para entrar e criar conta, e botão para voltar e tentar outra conta.",
- "arquivo": "Gabaritai-1.1.apk",
- "sha256": "dceec7dd33a6ccabca7e4718b6200a844b24d849237a738c64af8a7b81ff6f74"
+ "codigo": 3,
+ "nome": "1.2",
+ "novidades": "Corrige a verificação do Google que impedia a IA de responder.",
+ "arquivo": "Gabaritai-1.2.apk",
+ "sha256": "ab85eb221df0a26035004aab5ec5edd7a06d5d764743b51e07f18ebd57b10c63"
 }

@@ -156,7 +156,7 @@ public class MainActivity extends Activity {
     /** App Check: o Google confirma que o pedido à IA vem deste app. */
     private void ligaProva() {
         if (!FirebaseApp.getApps(this).isEmpty()) return;
-        FirebaseApp.initializeApp(this, new FirebaseOptions.Builder().setApiKey(BuildConfig.NUVEM_CHAVE).setProjectId(BuildConfig.NUVEM_PROJETO).setApplicationId(BuildConfig.NUVEM_APP).build());
+        FirebaseApp.initializeApp(this, new FirebaseOptions.Builder().setApiKey(BuildConfig.NUVEM_CHAVE).setProjectId(BuildConfig.NUVEM_PROJETO).setApplicationId(BuildConfig.NUVEM_APP).setGcmSenderId(BuildConfig.NUVEM_NUMERO).build());
         FirebaseAppCheck.getInstance().installAppCheckProviderFactory(PlayIntegrityAppCheckProviderFactory.getInstance());
     }
 
