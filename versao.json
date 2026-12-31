@@ -1,7 +1,7 @@
 {
- "codigo": 3,
- "nome": "1.2",
- "novidades": "Corrige a verificação do Google que impedia a IA de responder.",
- "arquivo": "Gabaritai-1.2.apk",
- "sha256": "ab85eb221df0a26035004aab5ec5edd7a06d5d764743b51e07f18ebd57b10c63"
+ "codigo": 4,
+ "nome": "1.3",
+ "novidades": "Telas novas em blocos, animações, tela de Aparência com claro, escuro e cinco temas.",
+ "arquivo": "Gabaritai-1.3.apk",
+ "sha256": "e8c24f28dcd36f10ee08299317210f8ba2be7f03365b624573dd9037eb4fa36f"
 }

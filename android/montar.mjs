@@ -11,7 +11,7 @@ const teste = process.argv[2] === '--teste', saida = teste ? process.argv[3] : j
 const v = JSON.parse(readFileSync(join(raiz, 'versao.json'), 'utf8')), alvo = 'chrome80';
 rmSync(saida, { recursive: true, force: true }); mkdirSync(join(saida, 'cursos'), { recursive: true });
 const js = async (de, para) => writeFileSync(join(saida, para), (await transform(readFileSync(de, 'utf8'), { target: alvo, charset: 'utf8' })).code);
-for (const f of ['estudo.js', 'conta.js', 'cursos.js', 'app.js', 'cursos/enem.js', 'cursos/obmep.js']) await js(join(cima, f), f);
+for (const f of ['tema.js', 'vida.js', 'estudo.js', 'conta.js', 'cursos.js', 'app.js', 'cursos/enem.js', 'cursos/obmep.js']) await js(join(cima, f), f);
 for (const f of ['ponte.js', 'app-android.js', 'ia.js']) await js(join(web, f), f);
 const css = async (de, para) => writeFileSync(join(saida, para), (await transform(readFileSync(de, 'utf8'), { loader: 'css', target: alvo, charset: 'utf8' })).code);
 await css(join(cima, 'estilo.css'), 'estilo.css'); await css(join(web, 'android.css'), 'android.css');

@@ -2,10 +2,10 @@
 let web=false;
 function draw(){if(resT)guardaRes();const[a]=partes();let h,nav="";
   if(fase!="dentro")h=vLogin();
-  else if(a=="novo")h=vNovo();else if(a=="conta")h=vConta();
+  else if(a=="novo")h=vNovo();else if(a=="conta")h=vConta();else if(a=="aparencia")h=vAparencia();
   else if(a&&a!="cursos"&&(C?.id==a||FIXOS[a]||Object.hasOwn(MEUS,a))){if(C?.id!=a)abreCurso(a);[h,nav]=telaCurso()}
   else h=(a&&a!="cursos"?`<p class="warn" role="alert">Este curso não está na sua conta.</p>`:"")+vCursos();
-  $("app").innerHTML=`<div id="av"></div>`+h;aviso();$("nav").innerHTML=nav;$("abas").hidden=!nav}
+  $("app").innerHTML=`<div id="av"></div>`+h;aviso();pintaAbas(nav);anima([location.hash,fase,!!NV.ctl,h.includes('class="nota'),h.includes('class="ln"')].join())}
 /* Ações que não dependem do curso aberto. Devolve true se tratou o clique. */
 function acaoGeral(a,b){const fica=()=>{const y=scrollY;draw();scrollTo(0,y)};
   switch(a){
@@ -14,6 +14,9 @@ function acaoGeral(a,b){const fica=()=>{const y=scrollY;draw();scrollTo(0,y)};
     case"usaconta":fechaCurso();lsPoe("local",null);lsPoe("saiu",null);PF=null;MEUS={};RES={};location.hash="cursos";abreConta();break;
     case"voltar":lsPoe("saiu",null);fase="dentro";draw();scrollTo(0,0);break;
     case"sair":sair();break;
+    case"apmodo":AP.muda("modo",b.dataset.v);fica();break;
+    case"aptema":AP.muda("tema",b.dataset.v);fica();break;
+    case"apmov":AP.muda("calma",b.dataset.v=="nao");fica();break;
     case"cor":salvaPerfil({...PF,cor:b.dataset.c}).then(fica,()=>{$("okp").textContent="Não consegui salvar agora."});break;
     case"nv":NV[b.dataset.k]=isNaN(b.dataset.v)?b.dataset.v:+b.dataset.v;b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x==b));break;
     case"ideia":NV.prova=$("nprova").value=b.dataset.v;$("nprova").focus();break;

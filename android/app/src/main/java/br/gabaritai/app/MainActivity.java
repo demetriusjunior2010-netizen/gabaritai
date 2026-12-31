@@ -3,10 +3,15 @@ package br.gabaritai.app;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.res.Configuration;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Base64;
+import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
@@ -51,7 +56,8 @@ public class MainActivity extends Activity {
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
         ligaProva();
         web = new WebView(this);
-        web.setBackgroundColor(0xFF000000);
+        SharedPreferences ap = getSharedPreferences("aparencia", MODE_PRIVATE);
+        pinta(ap.getInt("cor", 0xFF000000), ap.getBoolean("claro", false));
         setContentView(web);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
@@ -82,7 +88,7 @@ public class MainActivity extends Activity {
                 boolean repetiu = agora - ultimaQueda < 10000;
                 ultimaQueda = agora;
                 caiu = true;
-                setContentView(new android.view.View(MainActivity.this));
+                setContentView(new View(MainActivity.this));
                 if (repetiu) finish();
                 else recreate();
                 return true;
@@ -103,6 +109,22 @@ public class MainActivity extends Activity {
             }
         });
         if (estado == null || web.restoreState(estado) == null) web.loadUrl("https://" + CASA + "/index.html");
+    }
+
+    /** Fundo e barras do sistema na cor do tema, já na abertura. */
+    @SuppressWarnings("deprecation")
+    private void pinta(int cor, boolean claro) {
+        web.setBackgroundColor(cor);
+        getWindow().setBackgroundDrawable(new ColorDrawable(cor));
+        getWindow().setStatusBarColor(cor);
+        getWindow().setNavigationBarColor(cor);
+        getWindow().getDecorView().setSystemUiVisibility(claro ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        web.evaluateJavascript("window.__noite && window.__noite()", null);
     }
 
     @Override
@@ -210,6 +232,20 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public int versao() {
             return BuildConfig.VERSION_CODE;
+        }
+
+        @JavascriptInterface
+        public boolean noite() {
+            return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        }
+
+        @JavascriptInterface
+        public void aparencia(String hex, boolean claro) {
+            if (!hex.matches("#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})")) return;
+            String h = hex.length() == 7 ? hex : "#" + hex.charAt(1) + hex.charAt(1) + hex.charAt(2) + hex.charAt(2) + hex.charAt(3) + hex.charAt(3);
+            int cor = Color.parseColor(h);
+            getSharedPreferences("aparencia", MODE_PRIVATE).edit().putInt("cor", cor).putBoolean("claro", claro).apply();
+            runOnUiThread(() -> pinta(cor, claro));
         }
 
         @JavascriptInterface
