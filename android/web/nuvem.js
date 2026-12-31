@@ -2,7 +2,7 @@
    Cada documento do app fica em gabaritai/<uid>/<lista>/<id>, como texto JSON. */
 import { initializeApp } from 'firebase/app';
 import { initializeAuth, browserLocalPersistence, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut, deleteUser, reauthenticateWithCredential, EmailAuthProvider, connectAuthEmulator } from 'firebase/auth';
-import { initializeFirestore, persistentLocalCache, doc, collection, getDoc, getDocs, getDocFromCache, getDocsFromCache, getDocsFromServer, setDoc, deleteDoc, waitForPendingWrites, connectFirestoreEmulator } from 'firebase/firestore';
+import { initializeFirestore, persistentLocalCache, doc, collection, getDoc, getDocs, getDocFromCache, getDocsFromCache, getDocsFromServer, getDocFromServer, writeBatch, increment, setDoc, deleteDoc, waitForPendingWrites, connectFirestoreEmulator } from 'firebase/firestore';
 
 const app = initializeApp(window.CONFIG_NUVEM);
 const auth = initializeAuth(app, { persistence: browserLocalPersistence }); // um lugar só: com dois, um login antigo podia voltar
@@ -27,7 +27,17 @@ const le = async (servidor, copia, serve) => {
 /* A gravação já está segura no aparelho; não vale segurar a tela até o servidor responder. Recusa que chega depois vira aviso. */
 const logo = p => { let r; p.catch(e => { if (r) window.APP?.falhou(e); }); return Promise.race([p, new Promise(ok => setTimeout(() => { r = 1; ok(); }, 3000))]); };
 
+const eu = () => auth.currentUser, email = () => eu().email.toLowerCase(), so = async (...p) => { const s = await getDocFromServer(doc(db, ...p)); return s.exists() ? s.data() : null; };
+const todos = async l => (await getDocsFromServer(collection(db, l))).docs.map(d => ({ ...d.data(), id: d.id }));
+
 window.Nuvem = {
+  /* Limite de cursos, liberações e Pix (apoio.js). */
+  pix: () => so('config', 'pix'), poePix: v => setDoc(doc(db, 'config', 'pix'), v),
+  liberacao: () => so('liberacoes', email()), souAdmin: async () => !!await so('admins', eu().uid), meuPedido: async () => !!await so('pedidos', eu().uid),
+  pede: nome => setDoc(doc(db, 'pedidos', eu().uid), { email: email(), nome, t: Date.now() }),
+  pedidos: async () => (await todos('pedidos')).sort((a, b) => a.t - b.t), liberados: async () => (await todos('liberacoes')).map(x => ({ ...x, email: x.id })),
+  libera: (e, v, pedido) => { const b = writeBatch(db); b.set(doc(db, 'liberacoes', e), { ...(v.tudo ? { tudo: true } : { extra: increment(v.extra) }), t: Date.now() }, { merge: true }); if (pedido) b.delete(doc(db, 'pedidos', pedido)); return b.commit(); },
+  tira: e => deleteDoc(doc(db, 'liberacoes', e)), recusa: id => deleteDoc(doc(db, 'pedidos', id)),
   quem: async () => { await primeira; return auth.currentUser; },
   entrar: (e, s) => signInWithEmailAndPassword(auth, e, s),
   criar: (e, s) => createUserWithEmailAndPassword(auth, e, s),

@@ -12,7 +12,7 @@ const v = JSON.parse(readFileSync(join(raiz, 'versao.json'), 'utf8')), alvo = 'c
 rmSync(saida, { recursive: true, force: true }); mkdirSync(saida, { recursive: true });
 const js = async (de, para) => writeFileSync(join(saida, para), (await transform(readFileSync(de, 'utf8'), { target: alvo, charset: 'utf8' })).code);
 for (const f of ['tema.js', 'vida.js', 'estudo.js', 'conta.js', 'cursos.js', 'app.js']) await js(join(cima, f), f);
-for (const f of ['ponte.js', 'app-android.js', 'ia.js']) await js(join(web, f), f);
+for (const f of ['ponte.js', 'app-android.js', 'apoio.js', 'ia.js']) await js(join(web, f), f);
 const css = async (de, para) => writeFileSync(join(saida, para), (await transform(readFileSync(de, 'utf8'), { loader: 'css', target: alvo, charset: 'utf8' })).code);
 await css(join(cima, 'estilo.css'), 'estilo.css'); await css(join(web, 'android.css'), 'android.css');
 for (const f of ['DejaVuSans.ttf', 'DejaVuSans-Bold.ttf']) cpSync(join(cima, f), join(saida, f));

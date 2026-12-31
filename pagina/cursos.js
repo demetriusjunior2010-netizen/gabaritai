@@ -59,7 +59,7 @@ function vCursos(){const meus=Object.values(MEUS).sort((a,b)=>b.criado-a.criado)
   const l=[...meus,...Object.values(FIXOS)].sort((a,b)=>(RES[b.id]?.ult||"").localeCompare(RES[a.id]?.ult||""));
   return`<div class="cab"><b class="marca">Gabaritaí</b><span class="redondos"><button class="ic" data-go="/aparencia" aria-label="Aparência">${ICO("cores")}</button><button class="eu_" style="--c:${esc(PF.cor)}" data-go="/conta" aria-label="Sua conta">${esc(cap(PF.nome)[0])}</button></span></div>
 <h1>Olá, ${esc(PF.nome)}</h1>${l.length?`<p class="m" style="margin-top:10px">Escolha um curso para estudar hoje.</p>
-<div class="cursos">${l.map(cartaoCurso).join("")}<button class="curso mais" data-go="/novo"><span><strong>Criar outro curso</strong><span>Diga a prova, e a IA monta o plano do zero</span></span>${NV.ctl?`<span class="s carga">Criando agora…</span>`:""}</button></div>`:vVazio()}`}
+<div class="cursos">${l.map(cartaoCurso).join("")}<button class="curso mais" data-go="/novo"><span><strong>${self.APOIO?.cheio()?"Liberar mais cursos":"Criar outro curso"}</strong><span>${self.APOIO?.cheio()?APOIO.resumo():"Diga a prova, e a IA monta o plano do zero"}</span></span>${NV.ctl?`<span class="s carga">Criando agora…</span>`:""}</button></div>`:vVazio()}`}
 const vVazio=()=>`<div class="cursos"><button class="curso primeiro" data-go="/novo" style="--c:#7be08a"><span class="res"><strong>Crie seu primeiro curso</strong>${broto(0,1)}</span><span>Diga qual prova você vai fazer. A IA divide o conteúdo em matérias e etapas, e você estuda do zero até o nível da prova.</span><span class="cta${NV.ctl?" carga":""}">${NV.ctl?"Criando agora…":"Começar"}</span></button></div>
 <section class="g"><h2>Ou comece por uma destas</h2><div class="r chips" style="margin-top:12px">${IDEIAS.map(x=>`<button data-a="comeca" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div></section>`;
 /* ---------- criar curso ---------- */
@@ -69,6 +69,7 @@ const BASES=["Começando do zero","Sei o básico","Só quero revisar"];
 const opcoes=(k,l,f=x=>x)=>`<div class="r chips" style="margin-top:8px">${l.map(x=>`<button type="button" data-a="nv" data-k="${k}" data-v="${esc(x)}" aria-pressed="${NV[k]==x}">${esc(f(x))}</button>`).join("")}</div>`;
 function vNovo(){const amanha=isoDe(new Date(Date.now()+864e5));
   if(NV.ctl)return`<button class="back" data-go="/cursos">‹ Meus cursos</button><h1>Montando seu curso</h1><p class="m" style="margin-top:10px">${esc(NV.prova)}</p><div class="box" style="margin-top:18px">${crescendo(`<span id="nvf">${esc(NV.fase)}</span>`,"Pode levar alguns minutos. Deixe o app aberto.")}<button class="b o" data-a="nvpara">Parar</button></div>`;
+  if(self.APOIO?.barra())return APOIO.limite();
   return`<button class="back" data-go="/cursos">‹ Meus cursos</button><h1>Criar um curso</h1><p class="m" style="margin-top:10px">A IA pesquisa a prova, divide o conteúdo em matérias e etapas e monta tudo no formato "do zero".</p>
 <form data-f="novo" class="novo"><div class="bl"><label for="nprova"><b>Qual prova você vai fazer?</b></label><input id="nprova" data-n="prova" maxlength="120" autocomplete="off" placeholder="Ex.: Vestibulinho da Etec 2027" value="${esc(NV.prova)}"><div class="r chips" style="margin-top:10px">${IDEIAS.map(x=>`<button type="button" data-a="ideia" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div>
 <label for="ndata"><b>Data da prova</b> <span class="m">se você souber</span></label><input id="ndata" data-n="data" type="date" min="${amanha}" value="${esc(NV.data)}"></div>
@@ -88,7 +89,7 @@ function limpaPlano(o,v,of){
   return{nome:txt(o.nome,36)||txt(v.prova,36),prova:txt(o.prova,90)||v.prova,sub:txt(o.sub,80),estilo:txt(o.estilo,500),resumo:txt(o.resumo,600),fonteIA:!of,alt,ce,q,minQ:q&&mn?Math.max(1,Math.round(mn/q*2)/2):3,
     disc:d&&{aba:txt(d.aba,12)||"Escrita",max:num(d.max,5,1000,10),livre:d.redacao===true,oque:txt(d.oque,300),crit:txt(d.criterios,600)||"Clareza, correção e adequação ao que foi pedido.",dicas:lst(d.dicas,4,140)},
     datas:{verificado:of?isoDe(hoje()):"",fonte:/^https:\/\//.test(o.fonte||"")&&of?String(o.fonte).slice(0,400):"",etapas:et},mats,n:Math.max(...mats.map(m=>m.t.length))}}
-async function criaCurso(){const v={...NV,prova:txt(NV.prova,120)};if(v.prova.length<2){NV.err="Escreva o nome da prova.";draw();$("nprova").focus();return}
+async function criaCurso(){if(self.APOIO?.cheio())return draw();const v={...NV,prova:txt(NV.prova,120)};if(v.prova.length<2){NV.err="Escreva o nome da prova.";draw();$("nprova").focus();return}
   if(NV.ctl)return;if(v.data&&(!dataOk(v.data)||diasAte(v.data)<1)){NV.err="Escolha uma data que ainda não passou.";draw();return}
   const ctl=NV.ctl=new AbortController();NV.err="";const dizer=t=>{NV.fase=t;const e=$("nvf");if(e)e.textContent=t};dizer(web?"Pesquisando a prova na internet":"Pensando no que cai na prova");draw();scrollTo(0,0);
   const sem=v.data?Math.ceil(diasAte(v.data)/7):0,qt=!sem?"6 a 9":sem<5?"3 a 4":sem<12?"4 a 6":"6 a 9";

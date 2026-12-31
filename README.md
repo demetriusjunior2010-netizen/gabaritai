@@ -19,6 +19,16 @@ O app tem projeto próprio: `gabaritai-fce06`, separado do Minhas Notas. A liga�
 
    Como o app não está na Play Store, nas configurações avançadas não exija `PLAY_RECOGNIZED` nem `LICENSED`, e use integridade do dispositivo (*device integrity*). A Play Integrity API precisa estar ativada no Google Cloud do projeto.
 
+5. **Quem administra:** em Authentication › Users, copie o UID da sua conta. Em Firestore › Dados, crie a coleção `admins` com um documento cujo ID é esse UID (pode ter um campo qualquer). Só pelo console dá para criar administradores.
+
+## Limite de cursos, Pix e presentes
+
+Cada pessoa tem 3 cursos. R$ 5 liberam mais 5. Os números ficam no começo de `android/web/apoio.js`.
+
+- Quem administra vê, em Sua conta, onde cadastrar a chave Pix, os avisos de "já paguei" e o campo para liberar cursos pelo e-mail. A chave fica no Firestore, não no repositório.
+- O app não sabe se o Pix caiu: confira no banco antes de liberar.
+- As regras impedem que alguém libere cursos para si. A contagem de cursos é feita pelo app.
+
 ## Pastas
 
 - `pagina/`: telas e motor de estudo (a mesma página que roda no Claude). `tema.js` tem os temas e `vida.js` as animações, telas de espera e o deslize entre abas.

@@ -18,7 +18,7 @@ async function leLista(l){if(local)return lsLe(l)||{};const s=await espera(db.co
 const lePessoais=async()=>{[MEUS,RES]=await Promise.all([leLista("cursos"),leLista("resumos")])};
 async function abreConta(){fase="abrindo";errConta="";draw();
   try{
-    if(lsLe("local")){local=true;PF=lsLe("perfil");await lePessoais()}
+    if(lsLe("local")){local=true;self.APOIO?.carrega(null);PF=lsLe("perfil");await lePessoais()}
     else if(self.APP&&!await APP.quem()){local=false;fase="entrar";return draw()}
     else{local=false;const usa=async n=>typeof claude=="undefined"?null:claude.use(n);
       const[u,d]=await espera(Promise.all([usa("user"),usa("db")]),20000);db=d;uid=u&&await u.id();
@@ -50,7 +50,7 @@ function vConta(){return`<button class="back" data-go="/cursos">‹ Meus cursos<
 <section class="g" style="margin-top:18px"><h2 style="margin-bottom:12px">Você</h2><form data-f="perfil"><label for="nome"><b>Nome</b></label><div class="con"><input id="nome" maxlength="40" value="${esc(rasc.nome??PF.nome)}"><button class="b" type="submit">Salvar</button></div><p id="okp" class="s" role="status" style="margin-top:8px"></p></form>
 <b class="rot">Sua cor</b><div class="r">${CORES.map((c,i)=>`<button class="cor" style="--c:${c}" data-a="cor" data-c="${c}" aria-label="${NCOR[i]}" aria-pressed="${PF.cor==c}"></button>`).join("")}</div></section>
 <section class="g"><button class="linha" data-go="/aparencia">${ICO("cores")}<span>Aparência<span class="m s" style="display:block;font-weight:500">Claro ou escuro, cores e animações</span></span><span aria-hidden="true">›</span></button></section>
-<section class="g"><h2>Onde ficam seus dados</h2><p style="margin-top:8px">${local?self.APP?"Só neste celular. Se você desinstalar o app ou perder o celular, eles somem.":"Só neste aparelho. Se você limpar os dados do navegador, eles somem.":self.APP?APP.onde():"Na sua conta Claude, em qualquer aparelho em que você abrir o app. Ninguém mais vê, nem quem criou o app."}</p>${local?`<button class="b o" data-a="usaconta">${self.APP?"Entrar ou criar conta":"Entrar com a conta Claude"}</button><p class="m s" style="margin-top:8px">${self.APP?"O que está neste celular pode ir junto para a conta.":"O que está neste aparelho continua aqui, mas não passa para a conta."}</p>`:""}</section>${self.APP?APP.extras():""}
+<section class="g"><h2>Onde ficam seus dados</h2><p style="margin-top:8px">${local?self.APP?"Só neste celular. Se você desinstalar o app ou perder o celular, eles somem.":"Só neste aparelho. Se você limpar os dados do navegador, eles somem.":self.APP?APP.onde():"Na sua conta Claude, em qualquer aparelho em que você abrir o app. Ninguém mais vê, nem quem criou o app."}</p>${local?`<button class="b o" data-a="usaconta">${self.APP?"Entrar ou criar conta":"Entrar com a conta Claude"}</button><p class="m s" style="margin-top:8px">${self.APP?"O que está neste celular pode ir junto para a conta.":"O que está neste aparelho continua aqui, mas não passa para a conta."}</p>`:""}</section>${self.APOIO?APOIO.conta():""}${self.APP?APP.extras():""}
 <button class="b o larga" style="margin-top:18px" data-a="sair">Sair</button>`}
 /* ---------- aparência ---------- */
 const trio=(rot,a,l,v)=>`<div class="seg tres" style="grid-template-columns:repeat(${l.length},minmax(0,1fr))" role="group" aria-label="${rot}">${l.map(([k,n])=>`<button data-a="${a}" data-v="${k}" aria-pressed="${k==v}">${n}</button>`).join("")}</div>`;

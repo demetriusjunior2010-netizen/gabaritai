@@ -1,12 +1,39 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function entrou() { return request.auth != null; }
+    function admin() { return entrou() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+
     // Gabaritaí: cada pessoa só lê e grava o que é dela.
     match /gabaritai/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
       match /{lista}/{id} {
         allow read, write: if request.auth != null && request.auth.uid == uid;
       }
+    }
+    // Quem administra. Só dá para criar pelo console do Firebase.
+    match /admins/{uid} {
+      allow get: if entrou() && request.auth.uid == uid;
+    }
+    // Cursos liberados, por e-mail: a pessoa vê o que é dela, e só quem administra muda.
+    match /liberacoes/{email} {
+      allow get: if entrou() && request.auth.token.email.lower() == email;
+      allow read, write: if admin();
+    }
+    // "Já paguei": a pessoa avisa, e quem administra confere.
+    match /pedidos/{uid} {
+      allow get, delete: if entrou() && request.auth.uid == uid;
+      allow create, update: if entrou() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email', 'nome', 't'])
+        && request.resource.data.email == request.auth.token.email.lower()
+        && request.resource.data.nome is string && request.resource.data.nome.size() <= 40
+        && request.resource.data.t is number;
+      allow read, delete: if admin();
+    }
+    // Chave Pix que aparece no app.
+    match /config/pix {
+      allow get: if true;
+      allow write: if admin();
     }
   }
 }

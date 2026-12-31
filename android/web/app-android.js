@@ -92,7 +92,7 @@ window.APP = (() => {
     passo = 'apagando'; pinta(); try { await Nuvem.confirma(s); } catch (e) { passo = e?.code === 'auth/network-request-failed' ? 'erro' : 'senha'; return pinta(); }
     try {
       for (const l of todas()) for (const id of await Nuvem.doServidor(lista_(l))) await grava(l, id, null);
-      await docPerfil().delete(); if (salvaErro || !await Nuvem.enviado(20000)) throw 0; fechaCurso(); await Nuvem.apagaLogin(); await trocaConta();
+      await docPerfil().delete(); await Nuvem.recusa(uid).catch(() => {}); if (salvaErro || !await Nuvem.enviado(20000)) throw 0; fechaCurso(); await Nuvem.apagaLogin(); await trocaConta();
     } catch { passo = 'erro'; pinta(); }
   }
   const pinta = () => { if (partes()[0] === 'conta' && fase === 'dentro') { const y = scrollY; draw(); scrollTo(0, y); } };
@@ -133,8 +133,8 @@ window.APP = (() => {
   };
   const ACOES = { modo: b => { const s = $('senha').value; modo = b.dataset.v; email = $('email').value; erro = recado = ''; draw(); $('senha').value = s; }, outra: trocaConta, esqueci, juntar: () => junta(true), soconta: () => junta(false), bksalva: backup, bkabre: () => $('bkarq').click(), bkvolta: restaura, procura: procuraBotao, zera: () => { passo = 'certeza'; pinta(); }, zeranao: () => { passo = ''; pinta(); }, zerasim: apaga };
   return {
-    ERR, motivo, outra, tela, entrar, visitante, aceite, onde, extras, quem: async () => conta = await espera(Nuvem.quem(), 20000), sair: sai,
+    ERR, motivo, outra, tela, entrar, visitante, aceite, onde, extras, quem: async () => { conta = await espera(Nuvem.quem(), 20000); APOIO.carrega(conta?.uid || null); return conta; }, sair: sai,
     falhou: e => { salvaErro = e?.code === 'permission-denied' ? 'A conta não deixou salvar a última mudança. O app ainda não foi liberado no Firebase.' : 'Não consegui salvar a última mudança. Confira a internet e tente de novo.'; aviso(); },
-    acao: (a, b) => Object.hasOwn(ACOES, a) && (ACOES[a](b), true),
+    acao: (a, b) => APOIO.acao(a, b) || Object.hasOwn(ACOES, a) && (ACOES[a](b), true),
   };
 })();
