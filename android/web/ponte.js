@@ -11,6 +11,7 @@
   const b64 = async b => { const u = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); };
   window.Ponte = {
     versao: () => A.versao(),
+    trabalha: t => A.trabalha(t), descansa: () => A.descansa(), pronto: (t, x) => A.pronto(t, x),
     // Vários pedidos ao mesmo tempo usam a mesma verificação.
     prova: () => prova ||= new Promise((ok, no) => { solta = { ok, no }; A.prova(); setTimeout(() => { if (solta?.no === no) window.__prova(false, 'o Google demorou demais'); }, 45000); }),
     salvar: async (nome, blob) => { const d = await b64(blob); return arq.nova(() => A.salvar(nome, blob.type || 'application/octet-stream', d)); },

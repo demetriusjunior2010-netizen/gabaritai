@@ -1,13 +1,16 @@
 package br.gabaritai.app;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Base64;
@@ -46,7 +49,7 @@ public class MainActivity extends Activity {
     private static final int SALVAR = 1, ESCOLHER = 2;
     private static long ultimaQueda = -10000;
     private WebView web;
-    private boolean caiu;
+    private boolean caiu, visivel;
     private byte[] paraSalvar;
     private ValueCallback<Uri[]> escolha;
 
@@ -62,6 +65,7 @@ public class MainActivity extends Activity {
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
+        web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
         web.addJavascriptInterface(new Ponte(), "Android");
         WebViewAssetLoader arquivos = new WebViewAssetLoader.Builder().addPathHandler("/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
         web.setWebViewClient(new WebViewClient() {
@@ -134,7 +138,20 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        visivel = true;
+    }
+
+    @Override
+    protected void onStop() {
+        visivel = false;
+        super.onStop();
+    }
+
+    @Override
     protected void onDestroy() {
+        stopService(new Intent(this, Trabalho.class));
         web.destroy();
         super.onDestroy();
     }
@@ -246,6 +263,30 @@ public class MainActivity extends Activity {
             int cor = Color.parseColor(h);
             getSharedPreferences("aparencia", MODE_PRIVATE).edit().putInt("cor", cor).putBoolean("claro", claro).apply();
             runOnUiThread(() -> pinta(cor, claro));
+        }
+
+        /** A IA começou a montar um curso: segura o app acordado até descansa(). */
+        @JavascriptInterface
+        public void trabalha(String texto) {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 3);
+                try {
+                    startForegroundService(new Intent(MainActivity.this, Trabalho.class).putExtra("texto", texto));
+                } catch (RuntimeException e) { /* o Android não deixa começar com o app fechado; segue sem a proteção */ }
+            });
+        }
+
+        @JavascriptInterface
+        public void descansa() {
+            runOnUiThread(() -> stopService(new Intent(MainActivity.this, Trabalho.class)));
+        }
+
+        /** Só avisa quem está fora do app. */
+        @JavascriptInterface
+        public void pronto(String titulo, String texto) {
+            runOnUiThread(() -> {
+                if (!visivel) Trabalho.avisaPronto(MainActivity.this, titulo, texto);
+            });
         }
 
         @JavascriptInterface
