@@ -60,7 +60,7 @@ nav button[aria-current=page]{color:var(--selt)}
 .x{background:var(--card2);border-radius:14px;padding:12px 14px;margin-bottom:10px}
 summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}
 .nota{font-size:64px;font-weight:850;line-height:1;font-stretch:85%}
-.px ul{padding-left:20px;margin:0 0 16px}.px li{margin-bottom:9px}.eg{background:var(--c);color:var(--tc);border-radius:16px;padding:14px 16px;margin:0 0 4px}
+.px ul{padding-left:20px;margin:0 0 16px}.px li{margin-bottom:9px}.eg{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--c);color:var(--tc);border-radius:16px;padding:14px 16px;margin:0 0 4px}
 textarea,input{width:100%;background:var(--card2);border:2px solid var(--line);border-radius:14px;padding:12px;font-size:16px}input{min-height:48px}
 #dout{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:14px}
 .chips button{min-height:44px;border:2px solid var(--line);border-radius:99px;background:none;padding:0 14px}.chips [aria-pressed=true]{background:var(--sel);color:var(--selt);border-color:var(--sel)}
@@ -175,3 +175,4 @@ summary{list-style:none;gap:10px}summary::-webkit-details-marker{display:none}su
 .duo.qs>.pq{display:block}.bl h3+.pre{margin-top:6px}.hoje button:disabled{opacity:.5}#kpy:not(:empty){margin-top:12px}.ed~#kpy .warn{margin:0}
 #nav.seis button{font-size:11px;font-stretch:75%}
 @media (pointer:coarse){.digita #abas{display:none}}
+.q>p,.q li{white-space:pre-wrap;overflow-wrap:anywhere}

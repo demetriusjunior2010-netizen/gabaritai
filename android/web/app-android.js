@@ -67,6 +67,16 @@ window.APP = (() => {
       document.body.append(d); d.showModal();
     });
   }
+  /* ---------- trabalho longo: o Android não fecha o app enquanto houver algum ---------- */
+  let trabalhos = 0;
+  const trabalho = t => { trabalhos++; window.Ponte?.trabalha(t); let fim = false; return () => { if (fim) return; fim = true; if (!--trabalhos) window.Ponte?.descansa(); }; };
+  /* Diz se o problema foi a internet da pessoa ou a IA. */
+  async function porque(e) {
+    if (!['falha', 'rede', undefined].includes(e?.code)) return '';
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 8000), ini = Date.now();
+    try { if (!navigator.onLine) throw 0; const r = await fetch(`${FONTE}/versao.json?t=${ini}`, { cache: 'no-store', signal: c.signal }); if (!r.ok) throw 0; await r.text(); return Date.now() - ini > 4000 ? 'Sua internet está muito lenta agora. Tente em outra rede.' : 'Sua internet está funcionando, mas a IA do Google não respondeu. Espere um pouco e tente de novo.'; }
+    catch { return 'A internet deste celular caiu ou está muito fraca. Troque de rede e tente de novo.'; } finally { clearTimeout(t); }
+  }
   /* ---------- backup ---------- */
   const todas = () => ['cursos', 'resumos', ...[...new Set([...ANTIGOS, ...Object.keys(FIXOS), ...Object.keys(MEUS)])].flatMap(c => COLS.map(x => c + '_' + x))];
   async function backup() {
@@ -133,7 +143,7 @@ window.APP = (() => {
   };
   const ACOES = { modo: b => { const s = $('senha').value; modo = b.dataset.v; email = $('email').value; erro = recado = ''; draw(); $('senha').value = s; }, outra: trocaConta, esqueci, juntar: () => junta(true), soconta: () => junta(false), bksalva: backup, bkabre: () => $('bkarq').click(), bkvolta: restaura, procura: procuraBotao, zera: () => { passo = 'certeza'; pinta(); }, zeranao: () => { passo = ''; pinta(); }, zerasim: apaga };
   return {
-    ERR, motivo, outra, tela, entrar, visitante, aceite, onde, extras, quem: async () => { conta = await espera(Nuvem.quem(), 20000); APOIO.carrega(conta?.uid || null); return conta; }, sair: sai,
+    ERR, trabalho, porque, pronto: (t, x) => window.Ponte?.pronto(t, x), motivo, outra, tela, entrar, visitante, aceite, onde, extras, quem: async () => { conta = await espera(Nuvem.quem(), 20000); APOIO.carrega(conta?.uid || null); return conta; }, sair: sai,
     falhou: e => { salvaErro = e?.code === 'permission-denied' ? 'A conta não deixou salvar a última mudança. O app ainda não foi liberado no Firebase.' : 'Não consegui salvar a última mudança. Confira a internet e tente de novo.'; aviso(); },
     acao: (a, b) => APOIO.acao(a, b) || Object.hasOwn(ACOES, a) && (ACOES[a](b), true),
   };

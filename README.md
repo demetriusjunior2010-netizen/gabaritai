@@ -2,7 +2,7 @@
 
 Cursinhos do zero para a prova que você escolher: cada pessoa cria os seus com IA.
 
-[Baixar o app para Android](https://raw.githubusercontent.com/demetriusjunior2010-netizen/gabaritai/main/Gabaritai-1.7.apk)
+[Baixar o app para Android](https://raw.githubusercontent.com/demetriusjunior2010-netizen/gabaritai/main/Gabaritai-1.8.apk)
 
 ## Firebase
 
@@ -27,6 +27,10 @@ Quando a prova pede ou aproveita programação, o curso ganha a aba Código (`pa
 
 - A IA cria cada problema com duas soluções diferentes. O app só aceita o problema se as duas derem a mesma resposta nos testes.
 - Em Perfil, dá para ligar ou desligar o treino em qualquer curso.
+
+## Criação de cursos
+
+`android/web/ia.js` começa por um modelo do Gemini e chama o outro se o primeiro demorar ou parar no meio. Enquanto a IA escreve, o serviço `Trabalho.java` mantém o app vivo com a tela apagada, e uma notificação avisa quando o curso fica pronto. Tirar o app da lista de recentes para tudo; o botão Continuar retoma as explicações que faltam.
 
 ## Limite de cursos, Pix e presentes
 

@@ -1,7 +1,7 @@
 {
- "codigo": 8,
- "nome": "1.7",
- "novidades": "O curso se adapta à prova. Nas de programação, como a OBI, há uma aba Código: editor, Python que roda sem internet, problemas corrigidos na hora e simulado.",
- "arquivo": "Gabaritai-1.7.apk",
- "sha256": "3d8b7ef0ffe3d8be8c337ebe8704101c679e92e32c70b6b24296c52cd61e1407"
+ "codigo": 9,
+ "nome": "1.8",
+ "novidades": "Criar curso ficou mais rápido, continua com a tela apagada e aguenta quedas de internet.",
+ "arquivo": "Gabaritai-1.8.apk",
+ "sha256": "fbe1740d4f9ddedbecf5c7ed502eb01e9ad8a5e77f732f3acd79489ee86eec13"
 }
